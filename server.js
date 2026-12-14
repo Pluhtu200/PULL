@@ -126,15 +126,23 @@ app.get('/api/news', async (req, res) => {
     return res.json(newsCache);
   }
   try {
-    const r = await fetch('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=10&maxlength=300&format=json', {
+    const r = await fetch('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=10&maxlength=0&format=json', {
       signal: AbortSignal.timeout(8000)
     });
     const j = await r.json();
-       const items = (j.appnews && j.appnews.newsitems || []).map(n => ({
-      title: n.title || '',
-      link: n.url || '',
-      date: n.date ? new Date(n.date * 1000).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
-    }));
+    const items = (j.appnews && j.appnews.newsitems || []).map(n => {
+      let img = '';
+      if (n.contents) {
+        const m = /<img[^>]+src=["']([^"']+)["']/i.exec(n.contents) || /!\[[^\]]*\]\(([^)]+)\)/.exec(n.contents);
+        if (m) img = m[1];
+      }
+      return {
+        title: n.title || '',
+        link: n.url || '',
+        date: n.date ? new Date(n.date * 1000).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '',
+        image: img
+      };
+    });
     newsCache = { items, updatedAt: Date.now() };
     res.json(newsCache);
   } catch (e) {
