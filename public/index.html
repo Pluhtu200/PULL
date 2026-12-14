@@ -6,7 +6,7 @@
 <title>PULL</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07090d;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--t:#f5a623;--ct:#5b9bd5;--text:#f2f5fa;--mute:#a9b2c3;--red:#ff5c5c;--glass:rgba(14,17,23,.55)}
+:root{--bg:#07090d;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--t:#f5a623;--ct:#5b9bd5;--text:#d7dde8;--mute:#8b95a6;--red:#ff5c5c;--glass:rgba(14,17,23,.55)}
 *{box-sizing:border-box;margin:0}
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 h1,h2,h3,.num,.btn,.brand,#tabs button{font-family:'Unbounded',system-ui,sans-serif}
@@ -125,6 +125,8 @@ ul.teams small{display:block;color:var(--mute)}
 .feed time{color:var(--mute);flex:none}
 .maps{display:flex;gap:8px;flex-wrap:wrap}
 .maps span{border:1px solid var(--line);padding:5px 16px;border-radius:999px;background:rgba(255,255,255,.05)}
+.news-list small{display:block;color:var(--mute);margin-top:4px}
+.news-list img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 #toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:10px;z-index:50}
 .toast{background:rgba(14,17,23,.9);border:1px solid var(--t);border-radius:16px;padding:12px 18px;max-width:320px;animation:in .3s;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @keyframes in{from{transform:translateX(40px);opacity:0}}
@@ -290,7 +292,8 @@ function newsView() {
   if (!news) panel.append(h('p', { className: 'muted', textContent: 'Загрузка…' }));
   else if (news.error && !news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Не удалось загрузить новости: ' + news.error }));
   else if (!news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Новостей пока нет.' }));
-  else panel.append(h('ul', { className: 'news-list' }, ...news.items.map(n => h('li', {},
+else panel.append(h('ul', { className: 'news-list' }, ...news.items.map(n => h('li', {},
+    n.image ? h('img', { src: n.image, alt: '', style: 'width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px' }) : null,
     n.link ? h('a', { href: n.link, target: '_blank', rel: 'noopener', textContent: n.title || 'Без названия' }) : h('span', { textContent: n.title || 'Без названия' }),
     n.date ? h('small', { textContent: n.date }) : null))));
   box.append(panel);
