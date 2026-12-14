@@ -293,7 +293,7 @@ function newsView() {
   else if (news.error && !news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Не удалось загрузить новости: ' + news.error }));
   else if (!news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Новостей пока нет.' }));
 else panel.append(h('ul', { className: 'news-list' }, ...news.items.map(n => h('li', {},
-    n.image ? h('img', { src: n.image, alt: '', style: 'width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px' }) : null,
+    h('img', { src: n.image || 'https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg', alt: '' }),
     n.link ? h('a', { href: n.link, target: '_blank', rel: 'noopener', textContent: n.title || 'Без названия' }) : h('span', { textContent: n.title || 'Без названия' }),
     n.date ? h('small', { textContent: n.date }) : null))));
   box.append(panel);
