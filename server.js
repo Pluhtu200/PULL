@@ -7,36 +7,9 @@ const PORT = process.env.PORT || 3000;
 const FILE = path.join(__dirname, 'data.json');
 const PALETTE = ['#f5a623', '#5b9bd5', '#e85d75', '#58c47a', '#b07cff', '#2ec4b6', '#ff8c42', '#c9d1d9'];
 
-// Добавить вверху
+// ---------- Новости CS2 ----------
 let newsCache = { items: [], updatedAt: 0 };
-const NEWS_TTL = 30 * 60 * 1000; // кэш 30 минут
-
-// Новый маршрут
-app.get('/api/news', async (req, res) => {
-  if (Date.now() - newsCache.updatedAt < NEWS_TTL && newsCache.items.length) {
-    return res.json(newsCache);
-  }
-  try {
-    // Пример: парсинг RSS с HLTV или другого источника
-    const r = await fetch('https://www.hltv.org/rss/news', { 
-      signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': 'Mozilla/5.0' }
-    });
-    const xml = await r.text();
-    // Простой парсинг <item> (можно использовать библиотеку rss-parser)
-    const items = [...xml.matchAll(/<item>[\s\S]*?<\/item>/g)].slice(0, 10).map(m => {
-      const block = m[0];
-      const title = (/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/.exec(block) || [])[1] || '';
-      const link = (/<link>([\s\S]*?)<\/link>/.exec(block) || [])[1] || '';
-      const date = (/<pubDate>([\s\S]*?)<\/pubDate>/.exec(block) || [])[1] || '';
-      return { title: title.trim(), link: link.trim(), date: date.trim() };
-    });
-    newsCache = { items, updatedAt: Date.now() };
-    res.json(newsCache);
-  } catch (e) {
-    res.json({ items: newsCache.items, updatedAt: newsCache.updatedAt, error: 'не удалось обновить' });
-  }
-});
+const NEWS_TTL = 30 * 60 * 1000;
 
 // ---------- Хранилище ----------
 const defaults = () => ({
@@ -50,11 +23,11 @@ const defaults = () => ({
   teams: [], matches: [], log: [], seq: 0, auth: null, users: {}, sessions: {}
 });
 let db = defaults();
-try { 
-  const s = JSON.parse(fs.readFileSync(FILE, 'utf8')); 
-  db = { ...db, ...s, tournament: { ...db.tournament, ...s.tournament } }; 
-} catch (e) { 
-  console.log('data.json read failed:', e.message); 
+try {
+  const s = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  db = { ...db, ...s, tournament: { ...db.tournament, ...s.tournament } };
+} catch (e) {
+  console.log('data.json read failed:', e.message);
 }
 if (db.tournament.name === 'CS2 Arena Cup') { db.tournament.name = 'PULL'; if (db.tournament.emoji === '🎯') db.tournament.emoji = ''; }
 
@@ -135,6 +108,7 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '300kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
 // ---------- Публичное API ----------
 app.get('/api/state', (req, res) => {
   const adm = tokens.has(req.get('x-token'));
@@ -146,9 +120,34 @@ app.get('/api/events', (req, res) => {
   req.on('close', () => clients.delete(res));
 });
 
+// ---------- Новости CS2 (маршрут) ----------
+app.get('/api/news', async (req, res) => {
+  if (Date.now() - newsCache.updatedAt < NEWS_TTL && newsCache.items.length) {
+    return res.json(newsCache);
+  }
+  try {
+    const r = await fetch('https://www.hltv.org/rss/news', {
+      signal: AbortSignal.timeout(8000),
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    });
+    const xml = await r.text();
+    const items = [...xml.matchAll(/<item>[\s\S]*?<\/item>/g)].slice(0, 10).map(m => {
+      const block = m[0];
+      const title = (/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/.exec(block) || [])[1] || '';
+      const link = (/<link>([\s\S]*?)<\/link>/.exec(block) || [])[1] || '';
+      const date = (/<pubDate>([\s\S]*?)<\/pubDate>/.exec(block) || [])[1] || '';
+      return { title: title.trim(), link: link.trim(), date: date.trim() };
+    });
+    newsCache = { items, updatedAt: Date.now() };
+    res.json(newsCache);
+  } catch (e) {
+    res.json({ items: newsCache.items, updatedAt: newsCache.updatedAt, error: 'не удалось обновить' });
+  }
+});
+
 function teamFields(b) {
   const players = (Array.isArray(b.players) ? b.players : String(b.players || '').split('\n')).map(p => clean(p, 24)).filter(Boolean).slice(0, 10);
-  return { name: clean(b.name, 24), captain: clean(b.captain, 24), contact: clean(b.contact, 40), logo: clean(b.logo, 4), color: hex(b.color), players };
+  return { name: clean(b.name, 24), captain: clean(b.captain, 24), contact: clean(b.contact, 40), logo: clean(b.logo, 200), color: hex(b.color), players };
 }
 function addTeam(f) {
   const t = { id: crypto.randomUUID(), ...f, color: f.color || PALETTE[db.teams.length % PALETTE.length], dq: false };
@@ -181,6 +180,8 @@ app.patch('/api/teams/:id', (req, res) => {
   const f = teamFields(req.body);
   if (!f.name) return fail(res, 'Введи название команды');
   if (dupName(f.name, t.id)) return fail(res, 'Команда с таким названием уже есть');
+  if (f.players.length > T().playersPerTeam + 2) return fail(res, `Максимум ${T().playersPerTeam + 2} игроков`);
+  if (f.logo && !/^https?:\/\/.+/i.test(f.logo)) return fail(res, 'Аватар должен быть ссылкой');
   Object.assign(t, { name: f.name, logo: f.logo, players: f.players, color: f.color || t.color });
   save(); res.json({ ok: true });
 });
@@ -355,7 +356,7 @@ function setWinner(m, winner, forfeit = false) {
   const n = nextOf(m);
   if (n) { n[slot(m)] = winner; settle(n); }
 }
-function settle(m) { // техническая победа, если соперник дисквалифицирован
+function settle(m) {
   if (m.status === 'done' || !m.a || !m.b) return;
   const A = team(m.a), B = team(m.b);
   const w = A && A.dq ? m.b : B && B.dq ? m.a : null;
