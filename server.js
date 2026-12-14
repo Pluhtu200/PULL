@@ -61,7 +61,7 @@ const strip = ({ contact, ...rest }) => rest;
 const STEAM_OP = 'https://steamcommunity.com/openid/login';
 const IDSEL = 'http://specs.openid.net/auth/2.0/identifier_select';
 const SESSION_MS = 30 * 24 * 3600 * 1000;
-const baseUrl = req => (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+const baseUrl = req => (process.env.PUBLIC_URL || `https://${req.get('host')}`).replace(/\/$/, '');
 const avatarUrl = u => /^https:\/\/(?:[a-z0-9-]+\.)*(?:steamstatic\.com|akamaihd\.net)\/[\w\/.\-]+$/i.test(String(u || '')) ? String(u) : '';
 const profileUrl = id => `https://steamcommunity.com/profiles/${id}`;
 function parseCookies(req) {
