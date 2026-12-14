@@ -166,6 +166,7 @@ ul.teams small{display:block;color:var(--mute)}
 <script>
 const $ = s => document.querySelector(s);
 let S = null, tab = null, token = localStorage.getItem('tok') || '', dirty = false, touched = false, lastLog = null, prevKeys = {}, prevStatus = null;
+let news = null;
 
 function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
@@ -183,21 +184,24 @@ async function act(url, body, method = 'POST') {
   try { await api(url, method, body || {}); touched = false; } catch (e) { alert(e.message); }
   load();
 }
-
-// ---------- Загрузка и живые уведомления ----------
 async function load() {
   const next = await api('/api/state');
   if (S && next.log.length) next.log.filter(l => l.id > lastLog).forEach(l => toast(l.text));
   if (next.log.length) lastLog = next.log[next.log.length - 1].id; else if (lastLog === null) lastLog = 0;
   S = next;
   const ae = document.activeElement;
-  if (touched && tab === 'admin') return; // не затираем несохранённые настройки
+  if (touched && tab === 'admin') return;
   if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) && $('#view').contains(ae)) { dirty = true; return; }
   render();
+  if (tab === 'news' && !news) loadNews();
 }
 document.addEventListener('focusout', () => { if (dirty) { dirty = false; setTimeout(render, 80); } });
 document.addEventListener('input', e => { if (tab === 'admin' && $('#view').contains(e.target)) touched = true; });
 
+async function loadNews() {
+  try { news = await api('/api/news'); } catch (e) { news = { items: [], error: e.message }; }
+  if (tab === 'news') render();
+}
 function toast(text) {
   const t = h('div', { className: 'toast', textContent: text });
   $('#toasts').append(t); setTimeout(() => t.remove(), 6000);
@@ -207,7 +211,6 @@ function modal(content) {
   document.body.append(bg); return bg;
 }
 
-// ---------- Вспомогательное ----------
 const team = id => S.teams.find(t => t.id === id);
 const fmtTime = t => new Date(t).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 const fmtDate = iso => iso ? new Date(iso).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
@@ -217,14 +220,16 @@ function roundName(r) {
   const left = S.tournament.rounds - r;
   return left === 1 ? 'Финал' : left === 2 ? 'Полуфинал' : left === 3 ? 'Четвертьфинал' : `1/${2 ** (left - 1)}`;
 }
+const isUrl = s => /^https?:\/\/.+/i.test(String(s || ''));
 function tchip(id, fallback) {
   const t = team(id);
   if (!t) return h('span', { className: 'muted', textContent: fallback || '' });
-  return h('span', { className: 'tchip' + (t.dq ? ' dq' : ''), onclick: e => { e.stopPropagation(); teamModal(t.id); } },
-    h('i', { style: `background:${t.color || '#888'};color:#111`, textContent: t.logo || '' }), t.name);
+  const icon = isUrl(t.logo)
+    ? h('img', { className: 'tlogo', src: t.logo, alt: '' })
+    : h('i', { style: `background:${t.color || '#888'};color:#111`, textContent: t.logo || '' });
+  return h('span', { className: 'tchip' + (t.dq ? ' dq' : ''), onclick: e => { e.stopPropagation(); teamModal(t.id); } }, icon, t.name);
 }
 
-// ---------- Матчи ----------
 function card(m, flash) {
   const side = (id, score, ph) => h('div', { className: 'side' + (m.winner && m.winner === id ? ' win' : m.winner && id && !m.bye ? ' lose' : '') },
     id ? tchip(id) : h('span', { className: 'muted', textContent: ph }), h('b', { textContent: m.bye ? '' : score }));
@@ -278,14 +283,28 @@ function bracketView(flashSet) {
     wrap.append(h('div', { className: 'round' }, h('h3', { textContent: roundName(r) }), ...S.matches.filter(m => m.round === r).map(m => card(m, flashSet.has(m.id)))));
   return wrap;
 }
+function newsView() {
+  const box = h('div');
+  const btn = h('button', { className: 'btn alt', textContent: 'Обновить', style: 'margin-bottom:14px', onclick: () => { news = null; loadNews(); } });
+  const panel = h('div', { className: 'panel' }, h('h2', { textContent: 'Новости CS2' }), btn);
+  if (!news) panel.append(h('p', { className: 'muted', textContent: 'Загрузка…' }));
+  else if (news.error && !news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Не удалось загрузить новости: ' + news.error }));
+  else if (!news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Новостей пока нет.' }));
+  else panel.append(h('ul', { className: 'news-list' }, ...news.items.map(n => h('li', {},
+    n.link ? h('a', { href: n.link, target: '_blank', rel: 'noopener', textContent: n.title || 'Без названия' }) : h('span', { textContent: n.title || 'Без названия' }),
+    n.date ? h('small', { textContent: n.date }) : null))));
+  box.append(panel);
+  return box;
+}
 
-// ---------- Команды ----------
 function teamModal(id) {
   const t = team(id); if (!t) return;
   const ms = S.matches.filter(m => !m.bye && m.status === 'done' && (m.a === id || m.b === id));
   const wins = ms.filter(m => m.winner === id).length;
+  const avatar = isUrl(t.logo) ? h('img', { src: t.logo, alt: '', style: 'width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:10px' }) : null;
   modal(h('div', {},
-    h('h2', { textContent: (t.logo ? t.logo + ' ' : '') + t.name }),
+    avatar,
+    h('h2', { textContent: (!isUrl(t.logo) && t.logo ? t.logo + ' ' : '') + t.name }),
     h('p', { className: 'muted', textContent: 'Капитан: ' + t.captain + (t.dq ? ' · дисквалифицирована' : '') }),
     t.players && t.players.length ? h('div', {}, h('h3', { textContent: 'Состав' }), h('p', { textContent: t.players.join(', ') })) : null,
     h('h3', { textContent: `Матчи (побед: ${wins}, поражений: ${ms.length - wins})` }),
@@ -294,10 +313,10 @@ function teamModal(id) {
 function teamForm(t, own) {
   const f = { name: h('input', { value: t.name || '', maxLength: 24 }) };
   if (!own) { f.captain = h('input', { value: t.captain || '', maxLength: 24 }); f.contact = h('input', { value: t.contact || '', maxLength: 40, placeholder: 'Discord / Telegram' }); }
-  f.logo = h('input', { value: t.logo || '', maxLength: 4, placeholder: '🔥' });
+  f.logo = h('input', { value: t.logo || '', maxLength: 200, placeholder: 'Ссылка на картинку или эмодзи' });
   f.color = h('input', { type: 'color', value: t.color || '#f5a623' });
-  f.players = h('textarea', { value: (t.players || []).join('\n'), placeholder: 'Ники игроков, по одному в строке' });
-  const labels = { name: 'Название', captain: 'Капитан', contact: 'Контакт (виден только организатору)', logo: 'Эмодзи', color: 'Цвет', players: 'Состав' };
+  f.players = h('textarea', { value: (t.players || []).join('\n'), placeholder: `Ники игроков, по одному в строке (до ${S.tournament.playersPerTeam + 2})` });
+  const labels = { name: 'Название', captain: 'Капитан', contact: 'Контакт (виден только организатору)', logo: 'Аватар (URL или эмодзи)', color: 'Цвет', players: 'Состав' };
   const bg = modal(h('div', { className: 'form' }, h('h2', { className: 'fld wide', textContent: own ? 'Моя команда' : t.id ? 'Редактировать команду' : 'Новая команда' }),
     ...Object.entries(f).map(([k, el]) => h('label', { className: 'fld' + (k === 'players' ? ' wide' : '') }, labels[k], el)),
     h('button', { className: 'btn', textContent: 'Сохранить', onclick: async () => {
@@ -365,7 +384,6 @@ function rulesView() {
     T.maps.length ? h('div', {}, h('h3', { textContent: 'Пул карт' }), h('div', { className: 'maps' }, ...T.maps.map(m => h('span', { textContent: m })))) : null);
 }
 
-// ---------- Админка ----------
 function adminView() {
   const T = S.tournament, box = h('div'), started = T.status !== 'registration';
   const bo = [[1, 'BO1'], [3, 'BO3'], [5, 'BO5']];
@@ -420,10 +438,9 @@ function adminView() {
   return box;
 }
 
-// ---------- Отрисовка ----------
 const nm = id => (team(id) || {}).name || '?';
 function openTab(k, force) { tab = (!force && tab === k) ? null : k; touched = false; render(); }
-const TAB_NAMES = { matches: 'Матчи', bracket: 'Сетка', teams: 'Команды', rules: 'Правила', admin: 'Админка' };
+const TAB_NAMES = { matches: 'Матчи', bracket: 'Сетка', teams: 'Команды', news: 'Новости', rules: 'Правила', admin: 'Админка' };
 
 function render() {
   if (!S) return;
@@ -435,7 +452,6 @@ function render() {
   $('#tag').textContent = T.tagline;
   $('#banner').hidden = !T.announcement; $('#banner').textContent = '📢 ' + T.announcement;
 
-  // чемпион и идущие матчи прямо на главном экране
   const final = S.matches.find(m => m.round === T.rounds - 1);
   $('#champ').replaceChildren(...(T.status === 'finished' && final ? [h('div', { className: 'champ' }, h('small', { textContent: 'Чемпион турнира' }), h('div', { className: 'num', textContent: '🏆 ' + nm(final.winner) }))] : []));
   $('#livebar').replaceChildren(...S.matches.filter(m => m.status === 'live' && !m.bye).map(m =>
@@ -453,13 +469,11 @@ function render() {
     h('button', { className: 'btn ghost', textContent: 'Сетка', onclick: () => openTab('bracket', true) }),
     ...[[T.discord, 'Discord'], [T.twitch, '▶ Трансляция']].filter(x => x[0]).map(([u, l]) => h('a', { href: u, target: '_blank', rel: 'noopener', textContent: l })));
 
-  // верхняя навигация
-  const tabs = [['matches', 'Матчи'], ['bracket', 'Сетка'], ['teams', 'Команды'], ['rules', 'Правила']];
+  const tabs = [['matches', 'Матчи'], ['bracket', 'Сетка'], ['teams', 'Команды'], ['news', 'Новости'], ['rules', 'Правила']];
   if (S.admin) tabs.push(['admin', '⚙ Админ']);
   if (tab && !tabs.some(t => t[0] === tab)) tab = null;
   $('#tabs').replaceChildren(...tabs.map(([k, l]) => h('button', { className: tab === k ? 'on' : '', textContent: l, onclick: () => openTab(k) })));
 
-  // выдвижное окно
   $('#drawer').classList.toggle('open', !!tab);
   $('#drawer').classList.toggle('wide', tab === 'bracket' || tab === 'admin');
   $('#scrim').classList.toggle('open', !!tab);
@@ -472,7 +486,7 @@ function render() {
   prevStatus = T.status;
 
   const view = $('#view'); view.replaceChildren();
-  if (tab) view.append({ matches: () => matchesView(flashSet), bracket: () => bracketView(flashSet), teams: teamsView, rules: rulesView, admin: adminView }[tab]());
+  if (tab) view.append({ matches: () => matchesView(flashSet), bracket: () => bracketView(flashSet), teams: teamsView, news: newsView, rules: rulesView, admin: adminView }[tab]());
 
   const me = S.me;
   const adminBtn = S.admin
@@ -489,7 +503,6 @@ function render() {
   tickCd();
 }
 
-// ---------- Обратный отсчёт ----------
 function tickCd() {
   const el = $('#cd'); if (!S) return;
   const T = S.tournament, left = T.startsAt ? new Date(T.startsAt) - Date.now() : 0;
@@ -500,7 +513,6 @@ function tickCd() {
 }
 setInterval(tickCd, 1000);
 
-// ---------- Конфетти ----------
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = $('#confetti'), ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
