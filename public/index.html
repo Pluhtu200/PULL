@@ -365,6 +365,17 @@ function teamsView() {
     const li = h('li', {}, h('div', {}, tchip(t.id), h('small', {}, t.ownerAvatar ? h('img', { className: 'av', src: t.ownerAvatar, alt: '' }) : null,
       t.ownerUrl ? h('a', { href: t.ownerUrl, target: '_blank', rel: 'noopener', textContent: 'Капитан: ' + t.captain }) : 'Капитан: ' + t.captain,
       (you ? ' · это ты' : '') + (S.admin && t.contact ? ' · ' + t.contact : ''))));
+        if (S.me && !S.admin) {
+      const inThis = (t.members || []).some(m => m.steamId === S.me.steamId);
+      const inAny = S.me.memberTeamId || S.me.teamId;
+      const actBox = h('div', {});
+      if (inThis && t.ownerId !== S.me.steamId) {
+        actBox.append(h('button', { className: 'mini', textContent: 'Покинуть', onclick: () => confirm('Покинуть команду ' + t.name + '?') && act('/api/teams/' + t.id + '/leave') }));
+      } else if (!inThis && !inAny) {
+        actBox.append(h('button', { className: 'mini', textContent: 'Вступить', onclick: () => act('/api/teams/' + t.id + '/join') }));
+      }
+      li.append(actBox);
+    }
     if (S.admin) {
       const a = h('div', {});
       if (T.status === 'registration') {
