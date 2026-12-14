@@ -11,7 +11,6 @@
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 h1,h2,h3,.num,.btn,.brand,#tabs button{font-family:'Unbounded',system-ui,sans-serif}
 
-/* Фон: плавная смена фотографий карт */
 #bg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
 .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:show 40s infinite}
 .slide:nth-child(1){background-image:url(img/map1.jpg)}
@@ -21,7 +20,6 @@ h1,h2,h3,.num,.btn,.brand,#tabs button{font-family:'Unbounded',system-ui,sans-se
 @keyframes show{0%{opacity:0;transform:scale(1)}4%{opacity:1}25%{opacity:1}29%{opacity:0;transform:scale(1.1)}100%{opacity:0;transform:scale(1.1)}}
 #bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,13,.72),rgba(7,9,13,.3) 38%,rgba(7,9,13,.88)),radial-gradient(ellipse at 20% 80%,color-mix(in srgb,var(--t) 22%,transparent),transparent 60%)}
 
-/* Верхняя навигация */
 .top{position:fixed;z-index:30;top:14px;left:50%;transform:translateX(-50%);width:min(1120px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:8px 10px 8px 22px;border-radius:999px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
 .brand{font-weight:700;font-size:1.05rem;letter-spacing:.06em;margin-right:auto;white-space:nowrap}
 #tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -40,7 +38,6 @@ ul.teams small a{color:inherit}
 #foot a:hover{color:var(--text);border-color:var(--t)}
 #banner{position:fixed;z-index:25;top:74px;left:50%;transform:translateX(-50%);background:var(--t);color:#14100a;font-weight:600;font-size:.9rem;padding:7px 20px;border-radius:999px;max-width:calc(100% - 24px);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 
-/* Главный экран */
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:120px max(20px,calc((100vw - 1120px)/2)) 60px}
 h1{font-weight:700;font-size:clamp(5rem,26vw,15rem);line-height:.9;letter-spacing:-.05em;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--t) 70%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 12px 40px rgba(0,0,0,.5))}
 .tag{font-size:clamp(1rem,2.4vw,1.4rem);color:#dfe5f1;max-width:34ch;margin:10px 0 18px;text-shadow:0 2px 20px rgba(0,0,0,.7)}
@@ -57,7 +54,6 @@ h1{font-weight:700;font-size:clamp(5rem,26vw,15rem);line-height:.9;letter-spacin
 .champ small{color:var(--mute);display:block}
 .champ .num{font-size:1.6rem;color:var(--t)}
 
-/* Выдвижное окно */
 #scrim{position:fixed;inset:0;z-index:18;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s}
 #scrim.open{opacity:1;pointer-events:auto}
 #drawer{position:fixed;z-index:20;top:0;right:0;bottom:0;width:min(720px,100%);padding:96px 24px 40px;overflow-y:auto;background:rgba(10,13,19,.8);border-left:1px solid var(--line);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1),width .4s}
@@ -97,6 +93,7 @@ ul.teams small{display:block;color:var(--mute)}
 .tchip i{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:.8rem;flex:none}
 .tchip:hover{color:var(--t)}
 .tchip.dq{text-decoration:line-through;opacity:.5}
+.tlogo{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none}
 .mini{background:none;border:1px solid var(--line);border-radius:999px;color:var(--mute);cursor:pointer;padding:2px 10px;margin-left:4px}
 .mini:hover{color:var(--text);border-color:var(--t)}
 .bracket{display:flex;gap:34px;overflow-x:auto;padding-bottom:12px}
@@ -125,6 +122,12 @@ ul.teams small{display:block;color:var(--mute)}
 .feed time{color:var(--mute);flex:none}
 .maps{display:flex;gap:8px;flex-wrap:wrap}
 .maps span{border:1px solid var(--line);padding:5px 16px;border-radius:999px;background:rgba(255,255,255,.05)}
+.news-list{list-style:none;padding:0;display:grid;gap:10px}
+.news-list li{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:14px 18px;transition:.25s}
+.news-list li:hover{border-color:var(--t);transform:translateY(-2px)}
+.news-list a{color:var(--text);text-decoration:none;font-weight:600}
+.news-list a:hover{color:var(--t)}
+.news-list small{display:block;color:var(--mute);margin-top:4px}
 #toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:10px;z-index:50}
 .toast{background:rgba(14,17,23,.9);border:1px solid var(--t);border-radius:16px;padding:12px 18px;max-width:320px;animation:in .3s;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @keyframes in{from{transform:translateX(40px);opacity:0}}
@@ -166,6 +169,7 @@ ul.teams small{display:block;color:var(--mute)}
 <script>
 const $ = s => document.querySelector(s);
 let S = null, tab = null, token = localStorage.getItem('tok') || '', dirty = false, touched = false, lastLog = null, prevKeys = {}, prevStatus = null;
+let news = null;
 
 function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
@@ -184,19 +188,24 @@ async function act(url, body, method = 'POST') {
   load();
 }
 
-// ---------- Загрузка и живые уведомления ----------
 async function load() {
   const next = await api('/api/state');
   if (S && next.log.length) next.log.filter(l => l.id > lastLog).forEach(l => toast(l.text));
   if (next.log.length) lastLog = next.log[next.log.length - 1].id; else if (lastLog === null) lastLog = 0;
   S = next;
   const ae = document.activeElement;
-  if (touched && tab === 'admin') return; // не затираем несохранённые настройки
+  if (touched && tab === 'admin') return;
   if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) && $('#view').contains(ae)) { dirty = true; return; }
   render();
+  if (tab === 'news' && !news) loadNews();
 }
 document.addEventListener('focusout', () => { if (dirty) { dirty = false; setTimeout(render, 80); } });
 document.addEventListener('input', e => { if (tab === 'admin' && $('#view').contains(e.target)) touched = true; });
+
+async function loadNews() {
+  try { news = await api('/api/news'); } catch (e) { news = { items: [], error: e.message }; }
+  if (tab === 'news') render();
+}
 
 function toast(text) {
   const t = h('div', { className: 'toast', textContent: text });
@@ -207,7 +216,6 @@ function modal(content) {
   document.body.append(bg); return bg;
 }
 
-// ---------- Вспомогательное ----------
 const team = id => S.teams.find(t => t.id === id);
 const fmtTime = t => new Date(t).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 const fmtDate = iso => iso ? new Date(iso).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
@@ -217,14 +225,16 @@ function roundName(r) {
   const left = S.tournament.rounds - r;
   return left === 1 ? 'Финал' : left === 2 ? 'Полуфинал' : left === 3 ? 'Четвертьфинал' : `1/${2 ** (left - 1)}`;
 }
+const isUrl = s => /^https?:\/\/.+/i.test(String(s || ''));
 function tchip(id, fallback) {
   const t = team(id);
   if (!t) return h('span', { className: 'muted', textContent: fallback || '' });
-  return h('span', { className: 'tchip' + (t.dq ? ' dq' : ''), onclick: e => { e.stopPropagation(); teamModal(t.id); } },
-    h('i', { style: `background:${t.color || '#888'};color:#111`, textContent: t.logo || '' }), t.name);
+  const icon = isUrl(t.logo)
+    ? h('img', { className: 'tlogo', src: t.logo, alt: '' })
+    : h('i', { style: `background:${t.color || '#888'};color:#111`, textContent: t.logo || '' });
+  return h('span', { className: 'tchip' + (t.dq ? ' dq' : ''), onclick: e => { e.stopPropagation(); teamModal(t.id); } }, icon, t.name);
 }
 
-// ---------- Матчи ----------
 function card(m, flash) {
   const side = (id, score, ph) => h('div', { className: 'side' + (m.winner && m.winner === id ? ' win' : m.winner && id && !m.bye ? ' lose' : '') },
     id ? tchip(id) : h('span', { className: 'muted', textContent: ph }), h('b', { textContent: m.bye ? '' : score }));
@@ -279,249 +289,30 @@ function bracketView(flashSet) {
   return wrap;
 }
 
-// ---------- Команды ----------
+function newsView() {
+  const box = h('div');
+  const btn = h('button', { className: 'btn alt', textContent: 'Обновить', style: 'margin-bottom:14px', onclick: () => { news = null; loadNews(); } });
+  const panel = h('div', { className: 'panel' }, h('h2', { textContent: 'Новости CS2' }), btn);
+  if (!news) panel.append(h('p', { className: 'muted', textContent: 'Загрузка…' }));
+  else if (news.error && !news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Не удалось загрузить новости: ' + news.error }));
+  else if (!news.items.length) panel.append(h('p', { className: 'muted', textContent: 'Новостей пока нет.' }));
+  else panel.append(h('ul', { className: 'news-list' }, ...news.items.map(n => h('li', {},
+    n.link ? h('a', { href: n.link, target: '_blank', rel: 'noopener', textContent: n.title || 'Без названия' }) : h('span', { textContent: n.title || 'Без названия' }),
+    n.date ? h('small', { textContent: n.date }) : null))));
+  box.append(panel);
+  return box;
+}
+
 function teamModal(id) {
   const t = team(id); if (!t) return;
   const ms = S.matches.filter(m => !m.bye && m.status === 'done' && (m.a === id || m.b === id));
   const wins = ms.filter(m => m.winner === id).length;
+  const avatar = isUrl(t.logo) ? h('img', { src: t.logo, alt: '', style: 'width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:10px' }) : null;
   modal(h('div', {},
-    h('h2', { textContent: (t.logo ? t.logo + ' ' : '') + t.name }),
+    avatar,
+    h('h2', { textContent: (!isUrl(t.logo) && t.logo ? t.logo + ' ' : '') + t.name }),
     h('p', { className: 'muted', textContent: 'Капитан: ' + t.captain + (t.dq ? ' · дисквалифицирована' : '') }),
     t.players && t.players.length ? h('div', {}, h('h3', { textContent: 'Состав' }), h('p', { textContent: t.players.join(', ') })) : null,
     h('h3', { textContent: `Матчи (побед: ${wins}, поражений: ${ms.length - wins})` }),
-    ...(ms.length ? ms.map(m => h('p', { textContent: `${roundName(m.round)}: ${team(m.a).name} ${m.scoreA}:${m.scoreB} ${team(m.b).name}` })) : [h('p', { className: 'muted', textContent: 'Сыгранных матчей пока нет.' })])));
-}
-function teamForm(t, own) {
-  const f = { name: h('input', { value: t.name || '', maxLength: 24 }) };
-  if (!own) { f.captain = h('input', { value: t.captain || '', maxLength: 24 }); f.contact = h('input', { value: t.contact || '', maxLength: 40, placeholder: 'Discord / Telegram' }); }
-  f.logo = h('input', { value: t.logo || '', maxLength: 4, placeholder: '🔥' });
-  f.color = h('input', { type: 'color', value: t.color || '#f5a623' });
-  f.players = h('textarea', { value: (t.players || []).join('\n'), placeholder: 'Ники игроков, по одному в строке' });
-  const labels = { name: 'Название', captain: 'Капитан', contact: 'Контакт (виден только организатору)', logo: 'Эмодзи', color: 'Цвет', players: 'Состав' };
-  const bg = modal(h('div', { className: 'form' }, h('h2', { className: 'fld wide', textContent: own ? 'Моя команда' : t.id ? 'Редактировать команду' : 'Новая команда' }),
-    ...Object.entries(f).map(([k, el]) => h('label', { className: 'fld' + (k === 'players' ? ' wide' : '') }, labels[k], el)),
-    h('button', { className: 'btn', textContent: 'Сохранить', onclick: async () => {
-      const body = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]));
-      try { await api(own ? '/api/teams/' + t.id : t.id ? '/api/admin/teams/' + t.id : '/api/admin/teams', t.id ? 'PATCH' : 'POST', body); bg.remove(); load(); } catch (e) { alert(e.message); }
-    } })));
-}
-function regPanel() {
-  const T = S.tournament, me = S.me;
-  if (T.status !== 'registration') return null;
-  const mine = me && S.teams.find(t => t.ownerId === me.steamId);
-  if (mine) return h('div', { className: 'panel' }, h('h2', { textContent: 'Твоя команда' }), h('p', {}, tchip(mine.id)),
-    h('div', { className: 'form', style: 'margin-top:14px' },
-      h('button', { className: 'btn alt', textContent: 'Редактировать', onclick: () => teamForm(mine, true) }),
-      h('button', { className: 'btn red', textContent: 'Отозвать заявку', onclick: () => confirm('Удалить команду ' + mine.name + '?') && act('/api/teams/' + mine.id, null, 'DELETE') })));
-  if (!T.regOpen) return h('div', { className: 'panel muted', textContent: 'Регистрация закрыта организатором.' });
-  if (S.teams.length >= T.maxTeams) return h('div', { className: 'panel muted', textContent: 'Все слоты заняты.' });
-  if (T.steamRequired && !me) return h('div', { className: 'panel' }, h('h2', { textContent: 'Регистрация команды' }),
-    h('p', { className: 'muted', style: 'margin-bottom:16px', textContent: 'Чтобы записать команду, войди через Steam. Ты станешь капитаном, а организатор увидит твой профиль.' }),
-    h('a', { className: 'btn', href: '/auth/steam', style: 'display:inline-block;text-decoration:none', textContent: 'Войти через Steam' }));
-  const name = h('input', { placeholder: 'Название команды', maxLength: 24, required: true });
-  const cap = me ? null : h('input', { placeholder: 'Капитан (ник)', maxLength: 24, required: true });
-  const contact = me ? null : h('input', { placeholder: 'Контакт: Discord или Telegram (увидит только организатор)', maxLength: 40 });
-  const players = T.playersPerTeam ? h('textarea', { placeholder: `Состав: ники игроков (до ${T.playersPerTeam}), по одному в строке` }) : null;
-  const err = h('div', { className: 'err' });
-  const form = h('form', { className: 'form', onsubmit: async e => {
-    e.preventDefault(); err.textContent = '';
-    try { await api('/api/teams', 'POST', { name: name.value, captain: cap ? cap.value : '', contact: contact ? contact.value : '', players: players ? players.value : '' }); form.reset(); load(); }
-    catch (x) { err.textContent = x.message; }
-  } }, name, cap, contact, players, h('button', { className: 'btn', textContent: 'Зарегистрировать' }));
-  return h('div', { className: 'panel' }, h('h2', { textContent: 'Регистрация команды' }),
-    me ? h('p', { className: 'muted', style: 'margin-bottom:12px', textContent: 'Капитан: ' + me.name + ' (из Steam)' }) : null, form, err);
-}
-function teamsView() {
-  const T = S.tournament, box = h('div');
-  const rp = regPanel(); if (rp) box.append(rp);
-  const list = h('ul', { className: 'teams' });
-  S.teams.forEach((t, i) => {
-    const you = S.me && t.ownerId === S.me.steamId;
-    const li = h('li', {}, h('div', {}, tchip(t.id), h('small', {}, t.ownerAvatar ? h('img', { className: 'av', src: t.ownerAvatar, alt: '' }) : null,
-      t.ownerUrl ? h('a', { href: t.ownerUrl, target: '_blank', rel: 'noopener', textContent: 'Капитан: ' + t.captain }) : 'Капитан: ' + t.captain,
-      (you ? ' · это ты' : '') + (S.admin && t.contact ? ' · ' + t.contact : ''))));
-    if (S.admin) {
-      const a = h('div', {});
-      if (T.status === 'registration') {
-        if (T.seeding === 'manual') a.append(h('button', { className: 'mini', textContent: '▲', title: 'Выше', onclick: () => act(`/api/admin/teams/${t.id}/move`, { dir: -1 }) }), h('button', { className: 'mini', textContent: '▼', title: 'Ниже', onclick: () => act(`/api/admin/teams/${t.id}/move`, { dir: 1 }) }));
-        a.append(h('button', { className: 'mini', textContent: '✎', title: 'Редактировать', onclick: () => teamForm(t) }),
-          h('button', { className: 'mini', textContent: '×', title: 'Удалить', onclick: () => confirm('Удалить ' + t.name + '?') && act('/api/admin/teams/' + t.id, null, 'DELETE') }));
-      } else a.append(h('button', { className: 'mini', textContent: '✎', onclick: () => teamForm(t) }),
-        h('button', { className: 'mini', textContent: t.dq ? 'Вернуть' : 'Дисквалифицировать', onclick: () => confirm((t.dq ? 'Вернуть ' : 'Дисквалифицировать ') + t.name + '?') && act(`/api/admin/teams/${t.id}/dq`) }));
-      li.append(a);
-    }
-    if (S.admin && T.seeding === 'manual' && T.status === 'registration') li.querySelector('div').prepend(h('b', { className: 'muted', textContent: '#' + (i + 1) + ' ' }));
-    list.append(li);
-  });
-  const head = h('h2', { textContent: `Команды (${S.teams.length}/${T.maxTeams})` });
-  const add = S.admin && T.status === 'registration' ? h('button', { className: 'btn alt', textContent: '+ Добавить команду', style: 'margin-bottom:14px', onclick: () => teamForm({}) }) : null;
-  box.append(h('div', { className: 'panel' }, head, add, S.teams.length ? list : h('p', { className: 'muted', textContent: 'Пока никто не зарегистрировался.' })));
-  return box;
-}
-
-function rulesView() {
-  const T = S.tournament;
-  return h('div', { className: 'panel' }, h('h2', { textContent: 'Правила' }), h('p', { textContent: T.rules || 'Организатор ещё не добавил правила.', style: 'white-space:pre-wrap' }),
-    T.maps.length ? h('div', {}, h('h3', { textContent: 'Пул карт' }), h('div', { className: 'maps' }, ...T.maps.map(m => h('span', { textContent: m })))) : null);
-}
-
-// ---------- Админка ----------
-function adminView() {
-  const T = S.tournament, box = h('div'), started = T.status !== 'registration';
-  const bo = [[1, 'BO1'], [3, 'BO3'], [5, 'BO5']];
-  const groups = [
-    ['Основное', [['name', 'Название турнира', 'text'], ['tagline', 'Подзаголовок', 'text'], ['emoji', 'Эмодзи в названии', 'text'], ['accent', 'Цвет сайта', 'color'], ['prize', 'Призовой фонд', 'text'],
-      ['startsAt', 'Дата и время старта (включает обратный отсчёт)', 'datetime-local'], ['announcement', 'Объявление в верхней полосе (пусто = скрыть)', 'text'], ['discord', 'Ссылка на Discord', 'text'], ['twitch', 'Ссылка на трансляцию', 'text']]],
-    ['Регистрация', [['regOpen', 'Регистрация открыта', 'check'], ['steamRequired', 'Регистрация только через Steam', 'check'], ['maxTeams', 'Слотов для команд', 'select', [4, 8, 16, 32].map(v => [v, v]), started], ['playersPerTeam', 'Игроков в составе (0 = не спрашивать)', 'select', [0, 5, 6, 7].map(v => [v, v]), started],
-      ['seeding', 'Жеребьёвка', 'select', [['random', 'Случайная'], ['manual', 'Ручная: порядок команд = сид']], started]]],
-    ['Формат матчей', [['bo', 'Ранние раунды', 'select', bo], ['semiBo', 'Полуфинал', 'select', bo], ['finalBo', 'Финал', 'select', bo]]],
-    ['Информация для игроков', [['maps', 'Пул карт (через запятую)', 'text'], ['rules', 'Правила', 'textarea']]]
-  ];
-  const inputs = {};
-  const form = h('div', {});
-  groups.forEach(([title, fields]) => {
-    const g = h('div', { className: 'form' });
-    fields.forEach(([k, label, type, opts, off]) => {
-      let el;
-      if (type === 'select') el = h('select', { disabled: !!off }, ...opts.map(([v, l]) => h('option', { value: v, textContent: l, selected: String(T[k]) === String(v) })));
-      else if (type === 'textarea') el = h('textarea', { value: T[k] || '' });
-      else if (type === 'check') el = h('input', { type: 'checkbox', checked: !!T[k] });
-      else if (type === 'datetime-local') el = h('input', { type, value: localInput(T[k]) });
-      else el = h('input', { type, value: k === 'maps' ? T.maps.join(', ') : T[k] || '' });
-      inputs[k] = el;
-      g.append(h('label', { className: 'fld' + (type === 'textarea' ? ' wide' : '') }, label, el));
-    });
-    form.append(h('h3', { textContent: title }), g);
-  });
-  const collect = () => {
-    const o = {};
-    for (const [k, el] of Object.entries(inputs)) o[k] = el.type === 'checkbox' ? el.checked : el.type === 'datetime-local' ? (el.value ? new Date(el.value).toISOString() : '') : el.value;
-    return o;
-  };
-  box.append(h('div', { className: 'panel' }, h('h2', { textContent: 'Настройки турнира' }), form,
-    started ? h('p', { className: 'muted', textContent: 'Слоты, состав и жеребьёвка меняются только до старта. Формат BO меняется для ещё не начатых матчей.', style: 'margin-top:12px' }) : null,
-    h('div', { className: 'form', style: 'margin-top:16px' },
-      h('button', { className: 'btn alt', textContent: 'Сохранить настройки', onclick: () => act('/api/admin/settings', collect()) }),
-      !started ? h('button', { className: 'btn', textContent: 'Запустить турнир', onclick: () => confirm('Закрыть регистрацию и сформировать сетку? Настройки жеребьёвки и слотов после этого изменить нельзя.') && act('/api/admin/start') }) : null)));
-
-  const pw = h('input', { type: 'password', placeholder: 'Новый пароль (от 6 символов)' });
-  const file = h('input', { type: 'file', accept: '.json' });
-  box.append(h('div', { className: 'panel' }, h('h2', { textContent: 'Безопасность и данные' }),
-    h('div', { className: 'form' }, pw, h('button', { className: 'btn alt', textContent: 'Сменить пароль', onclick: () => pw.value && act('/api/admin/password', { password: pw.value }) })),
-    h('div', { className: 'form', style: 'margin-top:14px' },
-      h('button', { className: 'btn alt', textContent: 'Скачать резервную копию', onclick: async () => {
-        try { const j = await api('/api/admin/export'); const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' })), download: 'cs2-arena-backup.json' }); a.click(); } catch (e) { alert(e.message); } } }),
-      file, h('button', { className: 'btn alt', textContent: 'Загрузить копию', onclick: async () => {
-        if (!file.files[0] || !confirm('Заменить все текущие данные данными из файла?')) return;
-        try { act('/api/admin/import', JSON.parse(await file.files[0].text())); } catch (e) { alert('Файл повреждён'); } } })),
-    h('div', { className: 'form', style: 'margin-top:14px' },
-      started ? h('button', { className: 'btn red', textContent: 'Сбросить сетку (команды останутся)', onclick: () => confirm('Удалить все матчи и вернуться к регистрации?') && act('/api/admin/reset') }) : null,
-      h('button', { className: 'btn red', textContent: 'Удалить всё', onclick: () => confirm('Удалить ВСЕ команды и матчи? Это нельзя отменить.') && act('/api/admin/wipe') }))));
-  return box;
-}
-
-// ---------- Отрисовка ----------
-const nm = id => (team(id) || {}).name || '?';
-function openTab(k, force) { tab = (!force && tab === k) ? null : k; touched = false; render(); }
-const TAB_NAMES = { matches: 'Матчи', bracket: 'Сетка', teams: 'Команды', rules: 'Правила', admin: 'Админка' };
-
-function render() {
-  if (!S) return;
-  const T = S.tournament;
-  document.documentElement.style.setProperty('--t', T.accent);
-  document.title = T.name;
-  $('#brand').textContent = T.name;
-  $('#title').textContent = (T.emoji ? T.emoji + ' ' : '') + T.name;
-  $('#tag').textContent = T.tagline;
-  $('#banner').hidden = !T.announcement; $('#banner').textContent = '📢 ' + T.announcement;
-
-  // чемпион и идущие матчи прямо на главном экране
-  const final = S.matches.find(m => m.round === T.rounds - 1);
-  $('#champ').replaceChildren(...(T.status === 'finished' && final ? [h('div', { className: 'champ' }, h('small', { textContent: 'Чемпион турнира' }), h('div', { className: 'num', textContent: '🏆 ' + nm(final.winner) }))] : []));
-  $('#livebar').replaceChildren(...S.matches.filter(m => m.status === 'live' && !m.bye).map(m =>
-    h('button', { className: 'livepill', onclick: () => openTab('matches', true) }, h('span', { className: 'badge live', textContent: 'LIVE' }), `${nm(m.a)} ${m.scoreA}:${m.scoreB} ${nm(m.b)}`)));
-
-  $('#info').replaceChildren(
-    h('div', { className: 'chip' }, h('b', { textContent: STATUS[T.status] })),
-    h('div', { className: 'chip' }, 'Призовой фонд: ', h('b', { textContent: T.prize || '—' })),
-    T.startsAt ? h('div', { className: 'chip' }, 'Старт: ', h('b', { textContent: fmtDate(T.startsAt) })) : null,
-    h('div', { className: 'chip' }, 'Формат: ', h('b', { textContent: `BO${T.bo}, финал BO${T.finalBo}` })),
-    h('div', { className: 'chip' }, 'Команд: ', h('b', { textContent: `${S.teams.length}/${T.maxTeams}` })));
-  const reg = T.status === 'registration';
-  $('#links').replaceChildren(
-    h('button', { className: 'btn', textContent: reg ? 'Записать команду' : 'Смотреть матчи', onclick: () => openTab(reg ? 'teams' : 'matches', true) }),
-    h('button', { className: 'btn ghost', textContent: 'Сетка', onclick: () => openTab('bracket', true) }),
-    ...[[T.discord, 'Discord'], [T.twitch, '▶ Трансляция']].filter(x => x[0]).map(([u, l]) => h('a', { href: u, target: '_blank', rel: 'noopener', textContent: l })));
-
-  // верхняя навигация
-  const tabs = [['matches', 'Матчи'], ['bracket', 'Сетка'], ['teams', 'Команды'], ['rules', 'Правила']];
-  if (S.admin) tabs.push(['admin', '⚙ Админ']);
-  if (tab && !tabs.some(t => t[0] === tab)) tab = null;
-  $('#tabs').replaceChildren(...tabs.map(([k, l]) => h('button', { className: tab === k ? 'on' : '', textContent: l, onclick: () => openTab(k) })));
-
-  // выдвижное окно
-  $('#drawer').classList.toggle('open', !!tab);
-  $('#drawer').classList.toggle('wide', tab === 'bracket' || tab === 'admin');
-  $('#scrim').classList.toggle('open', !!tab);
-  $('#dtitle').textContent = tab ? TAB_NAMES[tab] : '';
-
-  const keys = {}; S.matches.forEach(m => keys[m.id] = `${m.scoreA}:${m.scoreB}:${m.status}`);
-  const flashSet = new Set(S.matches.filter(m => prevKeys[m.id] && prevKeys[m.id] !== keys[m.id]).map(m => m.id));
-  prevKeys = keys;
-  if (T.status === 'finished' && prevStatus !== 'finished') confetti();
-  prevStatus = T.status;
-
-  const view = $('#view'); view.replaceChildren();
-  if (tab) view.append({ matches: () => matchesView(flashSet), bracket: () => bracketView(flashSet), teams: teamsView, rules: rulesView, admin: adminView }[tab]());
-
-  const me = S.me;
-  const adminBtn = S.admin
-    ? h('a', { textContent: 'Выйти ⚙', title: 'Выйти из режима организатора', onclick: () => { token = ''; localStorage.removeItem('tok'); touched = false; load(); } })
-    : h('a', { textContent: '⚙', title: 'Вход для организатора', onclick: async () => {
-        const p = prompt('Пароль организатора'); if (!p) return;
-        try { token = (await api('/api/login', 'POST', { password: p })).token; localStorage.setItem('tok', token); tab = 'admin'; load(); }
-        catch (e) { alert(e.message); }
-      } });
-  $('#foot').replaceChildren(...(me
-    ? [h('a', { className: 'me', href: me.url, target: '_blank', rel: 'noopener', title: 'Твой профиль Steam' }, me.avatar ? h('img', { src: me.avatar, alt: '' }) : null, h('span', { textContent: me.name })),
-       h('a', { textContent: 'Выйти', onclick: async () => { try { await api('/api/logout', 'POST', {}); } catch (e) {} load(); } })]
-    : [h('a', { className: 'steam', href: '/auth/steam', textContent: 'Войти через Steam' })]), adminBtn);
-  tickCd();
-}
-
-// ---------- Обратный отсчёт ----------
-function tickCd() {
-  const el = $('#cd'); if (!S) return;
-  const T = S.tournament, left = T.startsAt ? new Date(T.startsAt) - Date.now() : 0;
-  if (T.status === 'registration' && left > 0) {
-    const s = Math.floor(left / 1000), p = n => String(n).padStart(2, '0');
-    el.textContent = `До старта: ${Math.floor(s / 86400)} д ${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
-  } else el.textContent = '';
-}
-setInterval(tickCd, 1000);
-
-// ---------- Конфетти ----------
-function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cv = $('#confetti'), ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ['#f5a623', '#5b9bd5', '#fff', '#e85d75', '#58c47a'];
-  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height / 2, vx: Math.random() * 4 - 2, vy: Math.random() * 3 + 2, s: Math.random() * 8 + 4, c: cols[Math.random() * 5 | 0] }));
-  let f = 0;
-  (function step() {
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ps.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s * .6); });
-    if (++f < 260) requestAnimationFrame(step); else ctx.clearRect(0, 0, cv.width, cv.height);
-  })();
-}
-
-$('#dclose').onclick = $('#scrim').onclick = () => { tab = null; touched = false; render(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && tab && !document.querySelector('.modal')) { tab = null; touched = false; render(); } });
-
-const lg = new URLSearchParams(location.search).get('login');
-if (lg) { history.replaceState(null, '', location.pathname); if (lg === 'ok') tab = 'teams'; setTimeout(() => toast(lg === 'ok' ? 'Ты вошёл через Steam' : 'Не удалось войти через Steam. Попробуй ещё раз'), 700); }
-load();
-new EventSource('/api/events').onmessage = () => load();
-setInterval(load, 20000);
-</script>
-</body>
+    ...(ms.length ? ms.map(m => h('p', { textContent: `${roundName(m.round)}: ${team(m.a).name} ${m.scoreA}:${m.scoreB} ${team(m.b).name}` })) : [h('p', { className: 'muted', textContent: 'Сыгранных матчей
 </html>
