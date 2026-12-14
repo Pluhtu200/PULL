@@ -436,11 +436,7 @@ app.post('/api/admin/matches/:id/score', admin, (req, res) => {
   log(winner ? `Итог: ${tname(m.a)} ${a}:${b} ${tname(m.b)}` : `Счёт: ${tname(m.a)} ${a}:${b} ${tname(m.b)}`);
   refreshStatus(); save(); res.json({ ok: true });
 });
-app.post('/api/admin/matches/:id/reset', admin, (req, res) => {
-  const m = getMatch(req, res); if (!m || !playable(m, res)) return;
-  const next = nextOf(m);
-  if (next && next.status === 'done') return fail(res, 'Следующий матч уже сыгран. Сначала сбрось его');
-    if (next) { next[slot(m)] = null; next.scoreA = next.scoreB = 0; next.status = 'pending'; }
+  if (next) { next[slot(m)] = null; next.scoreA = next.scoreB = 0; next.status = 'pending'; }
   m.scoreA = m.scoreB = 0; m.winner = null; m.status = 'pending'; m.forfeit = false;
   log(`Матч ${tname(m.a)} vs ${tname(m.b)} сброшен`);
   refreshStatus(); save(); res.json({ ok: true });
