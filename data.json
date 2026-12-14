@@ -1,0 +1,78 @@
+{
+  "tournament": {
+    "name": "PULL",
+    "tagline": "Сайт для организации турниров CS2",
+    "emoji": "",
+    "accent": "#e28708",
+    "prize": "10 000 ₽",
+    "startsAt": "",
+    "status": "live",
+    "regOpen": true,
+    "maxTeams": 16,
+    "playersPerTeam": 5,
+    "seeding": "random",
+    "steamRequired": true,
+    "bo": 1,
+    "semiBo": 1,
+    "finalBo": 3,
+    "rounds": 1,
+    "announcement": "",
+    "discord": "",
+    "twitch": "",
+    "rules": "1. Состав: 5 игроков и до 2 запасных.\n2. Опоздание больше 10 минут: техническое поражение.\n3. Читы, скрипты и намеренный слив ведут к дисквалификации.\n4. Спорные ситуации решает организатор.",
+    "maps": [
+      "Mirage",
+      "Inferno",
+      "Nuke",
+      "Ancient",
+      "Anubis",
+      "Dust2",
+      "Overpass"
+    ]
+  },
+  "teams": [
+    {
+      "id": "0b49b9e3-77d4-4c63-a9b7-fb1b41e3e1f9",
+      "name": "tteam",
+      "captain": "pluhtu"
+    },
+    {
+      "id": "0ffbffb4-e477-4e87-90bb-449bc3327291",
+      "name": "BOOmich",
+      "captain": "s1mple"
+    }
+  ],
+  "matches": [
+    {
+      "id": "0-0",
+      "round": 0,
+      "index": 0,
+      "a": "0b49b9e3-77d4-4c63-a9b7-fb1b41e3e1f9",
+      "b": "0ffbffb4-e477-4e87-90bb-449bc3327291",
+      "scoreA": 0,
+      "scoreB": 0,
+      "winner": null,
+      "status": "pending",
+      "bye": false,
+      "bo": 3
+    }
+  ],
+  "log": [],
+  "seq": 0,
+  "auth": null,
+  "users": {
+    "76561199245602456": {
+      "steamId": "76561199245602456",
+      "name": "pluhtu",
+      "avatar": "https://avatars.fastly.steamstatic.com/5183dbbfe2e2c1721532a1b35598e9b60b432730_full.jpg",
+      "createdAt": 1797242016693,
+      "lastLogin": 1797242016693
+    }
+  },
+  "sessions": {
+    "88aafe963eedb5baf5045455e99afdf3c4c2ce78db88a493": {
+      "steamId": "76561199245602456",
+      "exp": 1799834016693
+    }
+  }
+}

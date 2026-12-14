@@ -1,0 +1,13 @@
+{
+  "name": "cs2-arena",
+  "version": "1.0.0",
+  "description": "CS2 tournament manager",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}
