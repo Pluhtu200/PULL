@@ -8,7 +8,8 @@
 <style>
 :root{--bg:#07090d;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--t:#f5a623;--ct:#5b9bd5;--text:#d7dde8;--mute:#8b95a6;--red:#ff5c5c;--glass:rgba(14,17,23,.55)}
 *{box-sizing:border-box;margin:0}
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;overflow-x:hidden}
 h1,h2,h3,.num,.btn,.brand,#tabs button{font-family:'Unbounded',system-ui,sans-serif}
 
 /* Фон: плавная смена фотографий карт */
@@ -138,6 +139,21 @@ ul.teams small{display:block;color:var(--mute)}
   .news-list a,
 .news-list a:visited{color:#fff !important;text-decoration:none;font-weight:600}
 .news-list a:hover{color:var(--t) !important}
+  /* Секции под главным экраном */
+.scroll-sections{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 20px 120px;display:grid;gap:40px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+
+/* Карточки, которые выезжают с боков */
+.trap{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:28px;overflow:hidden;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s}
+.trap.left{transform:translateX(-120%);opacity:0}
+.trap.right{transform:translateX(120%);opacity:0}
+.trap.in{transform:none;opacity:1}
+.trap::before,.trap::after{content:'';position:absolute;width:14px;height:14px;background:var(--t);opacity:.6}
+.trap::before{top:12px;left:12px;clip-path:polygon(0 0,100% 0,0 100%)}
+.trap::after{bottom:12px;right:12px;clip-path:polygon(100% 100%,100% 0,0 100%)}
+.trap h3{color:var(--t);margin-bottom:10px}
+.trap p{color:var(--text)}
 </style>
 </head>
 <body>
@@ -159,6 +175,20 @@ ul.teams small{display:block;color:var(--mute)}
   <div id="cd"></div>
   <div id="links"></div>
 </main>
+<section class="scroll-sections">
+  <div class="trap left">
+    <h3>О турнире</h3>
+    <p id="trap1">Здесь может быть любой текст: формат, расписание, призовой фонд.</p>
+  </div>
+  <div class="trap right">
+    <h3>Правила</h3>
+    <p id="trap2">Второй блок выезжает справа. Текст можно поменять в админке или прямо в HTML.</p>
+  </div>
+  <div class="trap left">
+    <h3>Контакты</h3>
+    <p id="trap3">Discord, Twitch и другие ссылки — всё можно написать здесь.</p>
+  </div>
+</section>
 
 <div id="scrim"></div>
 <aside id="drawer" aria-live="polite">
@@ -557,6 +587,12 @@ if (lg) { history.replaceState(null, '', location.pathname); if (lg === 'ok') ta
 load();
 new EventSource('/api/events').onmessage = () => load();
 setInterval(load, 20000);
+  const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.trap').forEach(el => io.observe(el));
 </script>
 </body>
 </html>
