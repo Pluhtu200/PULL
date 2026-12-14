@@ -99,7 +99,6 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '300kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
-
 // ---------- Публичное API ----------
 app.get('/api/state', (req, res) => {
   const adm = tokens.has(req.get('x-token'));
