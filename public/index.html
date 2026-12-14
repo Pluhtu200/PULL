@@ -178,15 +178,15 @@ ul.teams small{display:block;color:var(--mute)}
 <section class="scroll-sections">
   <div class="trap left">
     <h3>О турнире</h3>
-    <p id="trap1">Здесь может быть любой текст: формат, расписание, призовой фонд.</p>
+   <p id="trap1"></p>
   </div>
   <div class="trap right">
     <h3>Правила</h3>
-    <p id="trap2">Второй блок выезжает справа. Текст можно поменять в админке или прямо в HTML.</p>
+        <p id="trap2"></p>
   </div>
   <div class="trap left">
     <h3>Контакты</h3>
-    <p id="trap3">Discord, Twitch и другие ссылки — всё можно написать здесь.</p>
+        <p id="trap3"></p>
   </div>
 </section>
 
@@ -440,7 +440,8 @@ function adminView() {
     ['Регистрация', [['regOpen', 'Регистрация открыта', 'check'], ['steamRequired', 'Регистрация только через Steam', 'check'], ['maxTeams', 'Слотов для команд', 'select', [4, 8, 16, 32].map(v => [v, v]), started], ['playersPerTeam', 'Игроков в составе (0 = не спрашивать)', 'select', [0, 5, 6, 7].map(v => [v, v]), started],
       ['seeding', 'Жеребьёвка', 'select', [['random', 'Случайная'], ['manual', 'Ручная: порядок команд = сид']], started]]],
     ['Формат матчей', [['bo', 'Ранние раунды', 'select', bo], ['semiBo', 'Полуфинал', 'select', bo], ['finalBo', 'Финал', 'select', bo]]],
-    ['Информация для игроков', [['maps', 'Пул карт (через запятую)', 'text'], ['rules', 'Правила', 'textarea']]]
+        ['Информация для игроков', [['maps', 'Пул карт (через запятую)', 'text'], ['rules', 'Правила', 'textarea']]],
+    ['Тексты блоков на главной', [['trap1', 'Блок 1 (слева)', 'textarea'], ['trap2', 'Блок 2 (справа)', 'textarea'], ['trap3', 'Блок 3 (слева)', 'textarea']]]
   ];
   const inputs = {};
   const form = h('div', {});
@@ -504,6 +505,9 @@ function render() {
   $('#title').textContent = (T.emoji ? T.emoji + ' ' : '') + T.name;
   $('#tag').textContent = T.tagline;
   $('#banner').hidden = !T.announcement; $('#banner').textContent = '📢 ' + T.announcement;
+    const t1 = document.getElementById('trap1'); if (t1) t1.textContent = T.trap1 || '';
+  const t2 = document.getElementById('trap2'); if (t2) t2.textContent = T.trap2 || '';
+  const t3 = document.getElementById('trap3'); if (t3) t3.textContent = T.trap3 || '';
 
   const final = S.matches.find(m => m.round === T.rounds - 1);
   $('#champ').replaceChildren(...(T.status === 'finished' && final ? [h('div', { className: 'champ' }, h('small', { textContent: 'Чемпион турнира' }), h('div', { className: 'num', textContent: '🏆 ' + nm(final.winner) }))] : []));
