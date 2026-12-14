@@ -38,12 +38,10 @@ function save() {
 }
 function log(text) { db.log.push({ id: ++db.seq, t: Date.now(), text }); db.log = db.log.slice(-60); }
 
-// ---------- Живые обновления ----------
 const clients = new Set();
 function broadcast() { for (const r of clients) r.write(`data: ${Date.now()}\n\n`); }
 setInterval(() => { for (const r of clients) r.write(': ping\n\n'); }, 25000);
 
-// ---------- Утилиты ----------
 const clean = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 const url = s => /^https?:\/\/[^\s"'<>]{3,200}$/.test(String(s || '').trim()) ? String(s).trim() : '';
 const isoOrEmpty = s => s && !isNaN(Date.parse(s)) ? new Date(s).toISOString() : '';
@@ -65,8 +63,7 @@ const team = id => db.teams.find(t => t.id === id);
 const tname = id => (team(id) || {}).name || '?';
 const strip = ({ contact, ...rest }) => rest;
 
-
-// ---------- Вход через Steam (OpenID 2.0) ----------
+// ---------- Вход через Steam ----------
 const STEAM_OP = 'https://steamcommunity.com/openid/login';
 const IDSEL = 'http://specs.openid.net/auth/2.0/identifier_select';
 const SESSION_MS = 30 * 24 * 3600 * 1000;
@@ -83,7 +80,13 @@ function currentUser(req) {
 function meOf(u) {
   if (!u) return null;
   const mine = db.teams.find(t => t.ownerId === u.steamId);
-  return { steamId: u.steamId, name: u.name, avatar: u.avatar, url: profileUrl(u.steamId), teamId: mine ? mine.id : null };
+  const inTeam = db.teams.find(t => (t.members || []).some(m => m.steamId === u.steamId));
+  return {
+    steamId: u.steamId, name: u.name, avatar: u.avatar, url: profileUrl(u.steamId),
+    teamId: mine ? mine.id : null,
+    memberTeamId: inTeam ? inTeam.id : null,
+    isCaptain: !!mine
+  };
 }
 async function verifySteam(q, base) {
   if (q['openid.mode'] !== 'id_res' || q['openid.op_endpoint'] !== STEAM_OP) return null;
@@ -120,15 +123,10 @@ app.get('/api/events', (req, res) => {
   req.on('close', () => clients.delete(res));
 });
 
-// ---------- Новости CS2 (маршрут) ----------
 app.get('/api/news', async (req, res) => {
-  if (Date.now() - newsCache.updatedAt < NEWS_TTL && newsCache.items.length) {
-    return res.json(newsCache);
-  }
+  if (Date.now() - newsCache.updatedAt < NEWS_TTL && newsCache.items.length) return res.json(newsCache);
   try {
-    const r = await fetch('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=10&maxlength=0&format=json', {
-      signal: AbortSignal.timeout(8000)
-    });
+    const r = await fetch('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=10&maxlength=0&format=json', { signal: AbortSignal.timeout(8000) });
     const j = await r.json();
     const items = (j.appnews && j.appnews.newsitems || []).map(n => {
       let img = '';
@@ -155,7 +153,7 @@ function teamFields(b) {
   return { name: clean(b.name, 24), captain: clean(b.captain, 24), contact: clean(b.contact, 40), logo: clean(b.logo, 200), color: hex(b.color), players };
 }
 function addTeam(f) {
-  const t = { id: crypto.randomUUID(), ...f, color: f.color || PALETTE[db.teams.length % PALETTE.length], dq: false };
+  const t = { id: crypto.randomUUID(), ...f, color: f.color || PALETTE[db.teams.length % PALETTE.length], dq: false, members: [] };
   db.teams.push(t); log(`Зарегистрирована команда ${t.name}`); save(); return t;
 }
 const dupName = (name, exceptId) => db.teams.some(x => x.id !== exceptId && x.name.toLowerCase() === name.toLowerCase());
@@ -167,11 +165,39 @@ app.post('/api/teams', (req, res) => {
   if (db.teams.length >= t.maxTeams) return fail(res, 'Все слоты заняты');
   if (t.steamRequired && !u) return fail(res, 'Войди через Steam, чтобы записать команду', 401);
   if (u && db.teams.some(x => x.ownerId === u.steamId)) return fail(res, 'У тебя уже есть команда');
+  if (u && db.teams.some(x => (x.members || []).some(m => m.steamId === u.steamId))) return fail(res, 'Ты уже состоишь в команде');
   const f = teamFields(req.body); f.color = null; f.logo = '';
   if (u) Object.assign(f, { captain: u.name, contact: '', ownerId: u.steamId, ownerAvatar: u.avatar, ownerUrl: profileUrl(u.steamId) });
   if (!f.name || !f.captain) return fail(res, 'Заполни название и капитана');
   if (dupName(f.name)) return fail(res, 'Команда с таким названием уже есть');
-  res.json(strip(addTeam(f)));
+  const created = addTeam(f);
+  if (u) { created.members.push({ steamId: u.steamId, name: u.name, avatar: u.avatar, role: 'captain' }); save(); }
+  res.json(strip(created));
+});
+
+app.post('/api/teams/:id/join', (req, res) => {
+  const u = currentUser(req), t = team(req.params.id);
+  if (!u) return fail(res, 'Войди через Steam', 401);
+  if (!t) return fail(res, 'Команда не найдена', 404);
+  if (T().status !== 'registration') return fail(res, 'Регистрация закрыта');
+  if (db.teams.some(x => x.ownerId === u.steamId)) return fail(res, 'Ты уже капитан другой команды');
+  if (db.teams.some(x => (x.members || []).some(m => m.steamId === u.steamId))) return fail(res, 'Ты уже состоишь в команде');
+  const limit = T().playersPerTeam + 2;
+  if ((t.members || []).length >= limit) return fail(res, 'В команде уже максимум игроков');
+  t.members = t.members || [];
+  t.members.push({ steamId: u.steamId, name: u.name, avatar: u.avatar, role: 'player' });
+  log(`${u.name} вступил в команду ${t.name}`);
+  save(); res.json({ ok: true });
+});
+
+app.post('/api/teams/:id/leave', (req, res) => {
+  const u = currentUser(req), t = team(req.params.id);
+  if (!u) return fail(res, 'Войди через Steam', 401);
+  if (!t) return fail(res, 'Команда не найдена', 404);
+  if (t.ownerId === u.steamId) return fail(res, 'Капитан не может покинуть команду. Удалить команду может только капитан');
+  t.members = (t.members || []).filter(m => m.steamId !== u.steamId);
+  log(`${u.name} покинул команду ${t.name}`);
+  save(); res.json({ ok: true });
 });
 
 function ownTeam(req, res) {
@@ -186,8 +212,8 @@ app.patch('/api/teams/:id', (req, res) => {
   if (!f.name) return fail(res, 'Введи название команды');
   if (dupName(f.name, t.id)) return fail(res, 'Команда с таким названием уже есть');
   if (f.players.length > T().playersPerTeam + 2) return fail(res, `Максимум ${T().playersPerTeam + 2} игроков`);
-  if (f.logo && !/^https?:\/\/.+/i.test(f.logo)) return fail(res, 'Аватар должен быть ссылкой');
-  Object.assign(t, { name: f.name, logo: f.logo, players: f.players, color: f.color || t.color });
+  if (f.logo && !/^https?:\/\/.+/i.test(f.logo) && f.logo.length > 4) return fail(res, 'Аватар должен быть ссылкой или эмодзи');
+  Object.assign(t, { name: f.name, logo: f.logo, color: f.color || t.color });
   save(); res.json({ ok: true });
 });
 app.delete('/api/teams/:id', (req, res) => {
@@ -224,7 +250,7 @@ app.post('/api/logout', (req, res) => {
   res.json({ ok: true });
 });
 
-// ---------- Админ: вход и пароль ----------
+// ---------- Админ ----------
 app.post('/api/login', (req, res) => {
   if (limited('login:' + req.ip, 10, 10 * 60 * 1000)) return fail(res, 'Слишком много попыток входа', 429);
   if (!checkPw(String(req.body.password || ''))) return fail(res, 'Неверный пароль', 401);
@@ -239,8 +265,6 @@ app.post('/api/admin/password', admin, (req, res) => {
   const mine = req.get('x-token'); tokens.clear(); tokens.add(mine);
   save(); res.json({ ok: true });
 });
-
-// ---------- Админ: настройки ----------
 const BOS = [1, 3, 5];
 function applyBo() {
   const t = T();
@@ -274,7 +298,6 @@ app.post('/api/admin/settings', admin, (req, res) => {
   save(); res.json({ ok: true });
 });
 
-// ---------- Админ: команды ----------
 app.post('/api/admin/teams', admin, (req, res) => {
   if (T().status !== 'registration') return fail(res, 'Добавлять команды можно только до старта');
   if (db.teams.length >= T().maxTeams) return fail(res, 'Все слоты заняты');
@@ -311,9 +334,8 @@ app.post('/api/admin/teams/:id/dq', admin, (req, res) => {
   refreshStatus(); save(); res.json({ ok: true });
 });
 
-// ---------- Админ: турнир ----------
+// ---------- Турнир ----------
 const seedOrder = n => { let a = [1]; while (a.length < n) { const s = a.length * 2 + 1; a = a.flatMap(x => [x, s - x]); } return a; };
-
 app.post('/api/admin/start', admin, (req, res) => {
   const t = T();
   if (t.status !== 'registration') return fail(res, 'Турнир уже запущен');
@@ -352,7 +374,6 @@ app.post('/api/admin/import', admin, (req, res) => {
   save(); res.json({ ok: true });
 });
 
-// ---------- Матчи ----------
 const nextOf = m => db.matches.find(x => x.round === m.round + 1 && x.index === m.index >> 1);
 const slot = m => m.index % 2 ? 'b' : 'a';
 const need = m => Math.ceil(m.bo / 2);
@@ -386,7 +407,6 @@ function playable(m, res) {
   if (m.bye || !m.a || !m.b) { fail(res, 'Матч недоступен: ещё не известны обе команды'); return false; }
   return true;
 }
-
 app.post('/api/admin/matches/:id/info', admin, (req, res) => {
   const m = getMatch(req, res); if (!m) return;
   m.note = clean(req.body.note, 80); m.scheduledAt = isoOrEmpty(req.body.scheduledAt); m.stream = url(req.body.stream);
@@ -420,7 +440,7 @@ app.post('/api/admin/matches/:id/reset', admin, (req, res) => {
   const m = getMatch(req, res); if (!m || !playable(m, res)) return;
   const next = nextOf(m);
   if (next && next.status === 'done') return fail(res, 'Следующий матч уже сыгран. Сначала сбрось его');
-  if (next) { next[slot(m)] = null; next.scoreA = next.scoreB = 0; next.status = 'pending'; }
+    if (next) { next[slot(m)] = null; next.scoreA = next.scoreB = 0; next.status = 'pending'; }
   m.scoreA = m.scoreB = 0; m.winner = null; m.status = 'pending'; m.forfeit = false;
   log(`Матч ${tname(m.a)} vs ${tname(m.b)} сброшен`);
   refreshStatus(); save(); res.json({ ok: true });
