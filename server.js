@@ -420,7 +420,7 @@ app.post('/api/admin/matches/:id/reset', admin, (req, res) => {
   refreshStatus(); save(); res.json({ ok: true });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`CS2 Arena запущен: http://localhost:${PORT}`);
   if (!db.auth && !process.env.ADMIN_PASSWORD) console.log('ВНИМАНИЕ: пароль админа по умолчанию (admin123). Смени его в админке (Опасная зона) или запусти с ADMIN_PASSWORD=твойпароль');
 });
