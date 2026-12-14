@@ -439,7 +439,13 @@ function adminView() {
 }
 
 const nm = id => (team(id) || {}).name || '?';
-function openTab(k, force) { tab = (!force && tab === k) ? null : k; touched = false; render(); }
+function openTab(k, force) {
+  tab = (!force && tab === k) ? null : k;
+  touched = false;
+  if (tab === 'news') news = null;
+  render();
+  if (tab === 'news') loadNews();
+}
 const TAB_NAMES = { matches: 'Матчи', bracket: 'Сетка', teams: 'Команды', news: 'Новости', rules: 'Правила', admin: 'Админка' };
 
 function render() {
