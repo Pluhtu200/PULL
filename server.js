@@ -18,7 +18,10 @@ const defaults = () => ({
     prize: '10 000 ₽', startsAt: '', status: 'registration', regOpen: true, maxTeams: 16, playersPerTeam: 5,
     seeding: 'random', steamRequired: true, bo: 1, semiBo: 1, finalBo: 3, rounds: 0, announcement: '', discord: '', twitch: '',
     rules: '1. Состав: 5 игроков и до 2 запасных.\n2. Опоздание больше 10 минут: техническое поражение.\n3. Читы, скрипты и намеренный слив ведут к дисквалификации.\n4. Спорные ситуации решает организатор.',
-    maps: ['Mirage', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Dust2', 'Overpass']
+    maps: ['Mirage', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Dust2', 'Overpass'],
+    trap1: 'Здесь может быть любой текст: формат, расписание, призовой фонд.',
+    trap2: 'Второй блок выезжает справа. Текст можно поменять в админке или прямо в HTML.',
+    trap3: 'Discord, Twitch и другие ссылки — всё можно написать здесь.'
   },
   teams: [], matches: [], log: [], seq: 0, auth: null, users: {}, sessions: {}
 });
@@ -285,6 +288,9 @@ app.post('/api/admin/settings', admin, (req, res) => {
   if (b.twitch !== undefined) t.twitch = url(b.twitch);
   if (b.rules !== undefined) t.rules = String(b.rules).slice(0, 3000);
   if (b.maps !== undefined) t.maps = (Array.isArray(b.maps) ? b.maps : String(b.maps).split(',')).map(m => clean(m, 20)).filter(Boolean).slice(0, 20);
+  if (b.trap1 !== undefined) t.trap1 = clean(b.trap1, 300);
+  if (b.trap2 !== undefined) t.trap2 = clean(b.trap2, 300);
+  if (b.trap3 !== undefined) t.trap3 = clean(b.trap3, 300);
   if (b.regOpen !== undefined) t.regOpen = !!b.regOpen;
   if (b.steamRequired !== undefined) t.steamRequired = !!b.steamRequired;
   ['bo', 'semiBo', 'finalBo'].forEach(k => { if (b[k] !== undefined && BOS.includes(+b[k])) t[k] = +b[k]; });
