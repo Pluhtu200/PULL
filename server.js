@@ -126,18 +126,15 @@ app.get('/api/news', async (req, res) => {
     return res.json(newsCache);
   }
   try {
-    const r = await fetch('https://www.hltv.org/rss/news', {
-      signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': 'Mozilla/5.0' }
+    const r = await fetch('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=10&maxlength=300&format=json', {
+      signal: AbortSignal.timeout(8000)
     });
-    const xml = await r.text();
-    const items = [...xml.matchAll(/<item>[\s\S]*?<\/item>/g)].slice(0, 10).map(m => {
-      const block = m[0];
-      const title = (/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/.exec(block) || [])[1] || '';
-      const link = (/<link>([\s\S]*?)<\/link>/.exec(block) || [])[1] || '';
-      const date = (/<pubDate>([\s\S]*?)<\/pubDate>/.exec(block) || [])[1] || '';
-      return { title: title.trim(), link: link.trim(), date: date.trim() };
-    });
+    const j = await r.json();
+    const items = (j.appnews && j.appnews.newsitems || []).map(n => ({
+      title: n.title || '',
+      link: n.url || '',
+      date: n.date ? new Date(n.date * 1000).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
+    }));
     newsCache = { items, updatedAt: Date.now() };
     res.json(newsCache);
   } catch (e) {
