@@ -50,7 +50,12 @@ const defaults = () => ({
   teams: [], matches: [], log: [], seq: 0, auth: null, users: {}, sessions: {}
 });
 let db = defaults();
-try { const s = JSON.parse(fs.readFileSync(FILE, 'utf8')); db = { ...db, ...s, tournament: { ...db.tournament, ...s.tournament } }; } catch (e) {}
+try { 
+  const s = JSON.parse(fs.readFileSync(FILE, 'utf8')); 
+  db = { ...db, ...s, tournament: { ...db.tournament, ...s.tournament } }; 
+} catch (e) { 
+  console.log('data.json read failed:', e.message); 
+}
 if (db.tournament.name === 'CS2 Arena Cup') { db.tournament.name = 'PULL'; if (db.tournament.emoji === '🎯') db.tournament.emoji = ''; }
 
 function save() {
