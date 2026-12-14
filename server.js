@@ -130,7 +130,7 @@ app.get('/api/news', async (req, res) => {
       signal: AbortSignal.timeout(8000)
     });
     const j = await r.json();
-    const items = (j.appnews && j.appnews.newsitems || []).map(n => ({
+       const items = (j.appnews && j.appnews.newsitems || []).map(n => ({
       title: n.title || '',
       link: n.url || '',
       date: n.date ? new Date(n.date * 1000).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
