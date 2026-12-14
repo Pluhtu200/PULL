@@ -312,7 +312,7 @@ function teamModal(id) {
     avatar,
     h('h2', { textContent: (!isUrl(t.logo) && t.logo ? t.logo + ' ' : '') + t.name }),
     h('p', { className: 'muted', textContent: 'Капитан: ' + t.captain + (t.dq ? ' · дисквалифицирована' : '') }),
-    t.players && t.players.length ? h('div', {}, h('h3', { textContent: 'Состав' }), h('p', { textContent: t.players.join(', ') })) : null,
+    t.members && t.members.length ? h('div', {}, h('h3', { textContent: 'Состав' }), h('p', { textContent: t.members.map(m => m.name).join(', ') })) : null,
     h('h3', { textContent: `Матчи (побед: ${wins}, поражений: ${ms.length - wins})` }),
     ...(ms.length ? ms.map(m => h('p', { textContent: `${roundName(m.round)}: ${team(m.a).name} ${m.scoreA}:${m.scoreB} ${team(m.b).name}` })) : [h('p', { className: 'muted', textContent: 'Сыгранных матчей пока нет.' })])));
 }
