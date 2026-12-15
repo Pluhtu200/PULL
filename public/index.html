@@ -51,23 +51,23 @@ h1{
   background:linear-gradient(
     90deg,
     #fff 0%,
-    var(--t) 25%,
-    #ff8c42 50%,
-    var(--t) 75%,
-    #fff 100%
+    var(--t) 20%,
+    #ff8c42 40%,
+    var(--t) 60%,
+    #fff 80%,
+    var(--t) 100%
   );
-  background-size:300% 100%;
+  background-size:400% 100%;
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
   filter:drop-shadow(0 12px 40px rgba(0,0,0,.5));
-  animation:titleShift 8s ease-in-out infinite;
+  animation:titleShift 10s linear infinite;
 }
 
 @keyframes titleShift{
   0%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-  100%{background-position:0% 50%}
+  100%{background-position:400% 50%}
 }
 .tag{font-size:clamp(1rem,2.4vw,1.4rem);color:#dfe5f1;max-width:34ch;margin:10px 0 18px;text-shadow:0 2px 20px rgba(0,0,0,.7)}
 .info{display:flex;gap:8px;flex-wrap:wrap}
