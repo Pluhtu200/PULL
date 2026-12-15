@@ -395,7 +395,7 @@ function teamsView() {
     const li = h('li', {}, h('div', {}, tchip(t.id), h('small', {}, t.ownerAvatar ? h('img', { className: 'av', src: t.ownerAvatar, alt: '' }) : null,
       t.ownerUrl ? h('a', { href: t.ownerUrl, target: '_blank', rel: 'noopener', textContent: 'Капитан: ' + t.captain }) : 'Капитан: ' + t.captain,
       (you ? ' · это ты' : '') + (S.admin && t.contact ? ' · ' + t.contact : ''))));
-        if (S.me && !S.admin) {
+        if (S.me && T.status === 'registration') {
       const inThis = (t.members || []).some(m => m.steamId === S.me.steamId);
       const inAny = S.me.memberTeamId || S.me.teamId;
       const actBox = h('div', {});
@@ -587,7 +587,13 @@ $('#dclose').onclick = $('#scrim').onclick = () => { tab = null; touched = false
 addEventListener('keydown', e => { if (e.key === 'Escape' && tab && !document.querySelector('.modal')) { tab = null; touched = false; render(); } });
 
 const lg = new URLSearchParams(location.search).get('login');
-if (lg) { history.replaceState(null, '', location.pathname); if (lg === 'ok') tab = 'teams'; setTimeout(() => toast(lg === 'ok' ? 'Ты вошёл через Steam' : 'Не удалось войти через Steam. Попробуй ещё раз'), 700); }
+if (lg) {
+  const why = new URLSearchParams(location.search).get('why') || '';
+  history.replaceState(null, '', location.pathname);
+  if (lg === 'ok') tab = 'teams';
+  const WHY = { cancel: 'Ты отменил вход в Steam.', limit: 'Слишком много неудачных попыток, подожди несколько минут.', network: 'Сайт не смог связаться со Steam, попробуй ещё раз.', return_to: 'Адрес сайта не совпал (код return_to). Сообщи организатору.', steam_invalid: 'Steam не подтвердил вход (код steam_invalid). Попробуй ещё раз.' };
+  setTimeout(() => toast(lg === 'ok' ? 'Ты вошёл через Steam' : (WHY[why] || 'Не удалось войти через Steam. Попробуй ещё раз.') + (why && !WHY[why] ? ' Код: ' + why : '')), 700);
+}
 load();
 new EventSource('/api/events').onmessage = () => load();
 setInterval(load, 20000);
@@ -598,5 +604,7 @@ setInterval(load, 20000);
 }, { threshold: 0.15 });
 document.querySelectorAll('.trap').forEach(el => io.observe(el));
 </script>
+</body>
+</html>
 </body>
 </html>
