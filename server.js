@@ -35,10 +35,53 @@ try {
 if (db.tournament.name === 'CS2 Arena Cup') { db.tournament.name = 'PULL'; if (db.tournament.emoji === '🎯') db.tournament.emoji = ''; }
 
 function save() {
-  fs.writeFileSync(FILE + '.tmp', JSON.stringify(db, null, 2));
-  fs.renameSync(FILE + '.tmp', FILE);
+  try { fs.writeFileSync(FILE + '.tmp', JSON.stringify(db, null, 2)); fs.renameSync(FILE + '.tmp', FILE); }
+  catch (e) { console.log('local save failed:', e.message); }
+  persist();
   broadcast();
 }
+
+// ---------- Постоянное хранилище ----------
+// На бесплатном Render файлы удаляются при каждом перезапуске, поэтому вся база дополнительно
+// хранится во внешнем бесплатном Redis (Upstash). Включается переменными UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN.
+const REMOTE_URL = process.env.UPSTASH_REDIS_REST_URL, REMOTE_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const REMOTE = !!(REMOTE_URL && REMOTE_TOKEN), REMOTE_KEY = process.env.DB_KEY || 'cs2arena:db';
+let remoteReady = false, remoteTimer = null, remoteBusy = false;
+async function remoteCmd(args) {
+  const r = await fetch(REMOTE_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + REMOTE_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(args), signal: AbortSignal.timeout(8000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || 'HTTP ' + r.status);
+  return j.result;
+}
+function persist() {
+  if (!REMOTE || !remoteReady) return;
+  clearTimeout(remoteTimer); remoteTimer = setTimeout(flushRemote, 400);
+}
+async function flushRemote() {
+  if (remoteBusy) { remoteTimer = setTimeout(flushRemote, 400); return; }
+  remoteBusy = true;
+  try { await remoteCmd(['SET', REMOTE_KEY, JSON.stringify(db)]); }
+  catch (e) { console.log('remote save failed, retry in 5s:', e.message); remoteTimer = setTimeout(flushRemote, 5000); }
+  finally { remoteBusy = false; }
+}
+async function loadRemote() {
+  if (!REMOTE) return;
+  for (let i = 1; i <= 5; i++) {
+    try {
+      const raw = await remoteCmd(['GET', REMOTE_KEY]);
+      if (raw) { const j = JSON.parse(raw); db = { ...defaults(), ...j, tournament: { ...defaults().tournament, ...j.tournament } }; console.log('Данные загружены из Upstash. Команд:', db.teams.length); }
+      else { db.sessions = {}; console.log('В Upstash пока пусто: сохраняю текущие данные (без сессий).'); await remoteCmd(['SET', REMOTE_KEY, JSON.stringify(db)]); }
+      remoteReady = true; return;
+    } catch (e) { console.log(`Upstash недоступен (попытка ${i}/5):`, e.message); await new Promise(r => setTimeout(r, 2000)); }
+  }
+  // Не стартуем с пустой базой, иначе можно затереть настоящие данные
+  console.log('ОШИБКА: не удалось связаться с Upstash. Проверь переменные UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN.');
+  process.exit(1);
+}
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, async () => {
+  try { if (REMOTE && remoteReady) await remoteCmd(['SET', REMOTE_KEY, JSON.stringify(db)]); } catch (e) {}
+  process.exit(0);
+});
 function log(text) { db.log.push({ id: ++db.seq, t: Date.now(), text }); db.log = db.log.slice(-60); }
 
 const clients = new Set();
@@ -59,6 +102,11 @@ function limited(key, max, ms) {
   arr.push(now); hits.set(key, arr);
   return arr.length > max;
 }
+const clientIp = req => req.get('cf-connecting-ip') || req.ip;
+const failHits = new Map();
+const tooManyFails = (key, max, ms) => { const now = Date.now(), a = (failHits.get(key) || []).filter(t => now - t < ms); failHits.set(key, a); return a.length >= max; };
+const addFail = key => { const a = failHits.get(key) || []; a.push(Date.now()); failHits.set(key, a); };
+setInterval(() => { const now = Date.now(); for (const m of [hits, failHits]) for (const [k, a] of m) if (!a.some(t => now - t < 10 * 60 * 1000)) m.delete(k); }, 10 * 60 * 1000);
 const admin = (req, res, next) => tokens.has(req.get('x-token')) ? next() : res.status(401).json({ error: 'Нужен вход администратора' });
 const fail = (res, msg, code = 400) => res.status(code).json({ error: msg });
 const T = () => db.tournament;
@@ -70,7 +118,7 @@ const strip = ({ contact, ...rest }) => rest;
 const STEAM_OP = 'https://steamcommunity.com/openid/login';
 const IDSEL = 'http://specs.openid.net/auth/2.0/identifier_select';
 const SESSION_MS = 30 * 24 * 3600 * 1000;
-const baseUrl = req => (process.env.PUBLIC_URL || `https://${req.get('host')}`).replace(/\/$/, '');
+const baseUrl = req => (process.env.PUBLIC_URL || `${/^(localhost|127\.0\.0\.1)(:|$)/.test(req.get('host') || '') ? 'http' : 'https'}://${req.get('host')}`).replace(/\/$/, '');
 const avatarUrl = u => /^https:\/\/(?:[a-z0-9-]+\.)*(?:steamstatic\.com|akamaihd\.net)\/[\w\/.\-]+$/i.test(String(u || '')) ? String(u) : '';
 const profileUrl = id => `https://steamcommunity.com/profiles/${id}`;
 function parseCookies(req) {
@@ -92,15 +140,21 @@ function meOf(u) {
   };
 }
 async function verifySteam(q, base) {
-  if (q['openid.mode'] !== 'id_res' || q['openid.op_endpoint'] !== STEAM_OP) return null;
-  if (!String(q['openid.return_to'] || '').startsWith(base + '/auth/steam/return')) return null;
+  if (q['openid.mode'] !== 'id_res') return { why: q['openid.mode'] === 'cancel' ? 'cancel' : 'mode' };
+  if (q['openid.op_endpoint'] !== STEAM_OP) return { why: 'endpoint' };
+  if (!String(q['openid.return_to'] || '').startsWith(base + '/auth/steam/return')) return { why: 'return_to' };
   const m = /^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(String(q['openid.claimed_id'] || ''));
-  if (!m) return null;
+  if (!m) return { why: 'claimed_id' };
   const body = new URLSearchParams();
   for (const [k, v] of Object.entries(q)) if (k.startsWith('openid.')) body.set(k, String(v));
   body.set('openid.mode', 'check_authentication');
-  const r = await fetch(STEAM_OP, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(8000) });
-  return /is_valid\s*:\s*true/.test(await r.text()) ? m[1] : null;
+  let r, txt;
+  try {
+    r = await fetch(STEAM_OP, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(8000) });
+    txt = await r.text();
+  } catch (e) { return { why: 'network' }; }
+  if (!r.ok) return { why: 'steam_http_' + r.status };
+  return /is_valid\s*:\s*true/.test(txt) ? { id: m[1] } : { why: 'steam_invalid' };
 }
 async function steamProfile(id) {
   try {
@@ -162,7 +216,7 @@ function addTeam(f) {
 const dupName = (name, exceptId) => db.teams.some(x => x.id !== exceptId && x.name.toLowerCase() === name.toLowerCase());
 
 app.post('/api/teams', (req, res) => {
-  if (limited('reg:' + req.ip, 8, 10 * 60 * 1000)) return fail(res, 'Слишком много попыток, подожди немного', 429);
+  if (limited('reg:' + ((currentUser(req) || {}).steamId || clientIp(req)), 8, 10 * 60 * 1000)) return fail(res, 'Слишком много попыток, подожди немного', 429);
   const t = T(), u = currentUser(req);
   if (t.status !== 'registration' || !t.regOpen) return fail(res, 'Регистрация закрыта');
   if (db.teams.length >= t.maxTeams) return fail(res, 'Все слоты заняты');
@@ -234,11 +288,15 @@ app.get('/auth/steam', (req, res) => {
   }));
 });
 app.get('/auth/steam/return', async (req, res) => {
-  if (limited('steam:' + req.ip, 20, 10 * 60 * 1000)) return res.status(429).send('Слишком много попыток входа');
-  let id = null;
-  try { id = await verifySteam(req.query, baseUrl(req)); } catch (e) {}
-  if (!id) return res.redirect('/?login=failed');
-  const prof = await steamProfile(id), old = db.users[id] || {};
+  const failKey = 'steamfail:' + clientIp(req);
+  if (tooManyFails(failKey, 30, 10 * 60 * 1000)) return res.redirect('/?login=failed&why=limit');
+  let v; try { v = await verifySteam(req.query, baseUrl(req)); } catch (e) { v = { why: 'error' }; }
+  if (!v.id) {
+    addFail(failKey);
+    console.log('Вход через Steam не удался:', v.why, '| ожидали адрес:', baseUrl(req), '| return_to от Steam:', req.query['openid.return_to']);
+    return res.redirect('/?login=failed&why=' + encodeURIComponent(v.why || 'unknown'));
+  }
+  const id = v.id, prof = await steamProfile(id), old = db.users[id] || {};
   db.users[id] = { steamId: id, name: prof.name || old.name || 'Player' + id.slice(-4), avatar: prof.avatar || old.avatar || '', createdAt: old.createdAt || Date.now(), lastLogin: Date.now() };
   for (const k of Object.keys(db.sessions)) if (db.sessions[k].exp < Date.now()) delete db.sessions[k];
   const sid = crypto.randomBytes(24).toString('hex');
@@ -255,8 +313,9 @@ app.post('/api/logout', (req, res) => {
 
 // ---------- Админ ----------
 app.post('/api/login', (req, res) => {
-  if (limited('login:' + req.ip, 10, 10 * 60 * 1000)) return fail(res, 'Слишком много попыток входа', 429);
-  if (!checkPw(String(req.body.password || ''))) return fail(res, 'Неверный пароль', 401);
+  const failKey = 'adminfail:' + clientIp(req);
+  if (tooManyFails(failKey, 10, 10 * 60 * 1000)) return fail(res, 'Слишком много неудачных попыток входа', 429);
+  if (!checkPw(String(req.body.password || ''))) { addFail(failKey); return fail(res, 'Неверный пароль', 401); }
   const token = crypto.randomBytes(24).toString('hex'); tokens.add(token);
   res.json({ token });
 });
@@ -452,7 +511,13 @@ app.post('/api/admin/matches/:id/score', admin, (req, res) => {
   refreshStatus(); save(); res.json({ ok: true });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`CS2 Arena запущен: http://localhost:${PORT}`);
-  if (!db.auth && !process.env.ADMIN_PASSWORD) console.log('ВНИМАНИЕ: пароль админа по умолчанию (admin123). Смени его в админке (Опасная зона) или запусти с ADMIN_PASSWORD=твойпароль');
-});
+app.get('/healthz', (req, res) => res.json({ ok: true, storage: REMOTE ? 'upstash' : 'local-file (на Render пропадает при перезапуске)', teams: db.teams.length, status: db.tournament.status }));
+
+(async () => {
+  await loadRemote();
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`CS2 Arena запущен: http://localhost:${PORT} | хранилище: ${REMOTE ? 'Upstash (постоянное)' : 'локальный файл'}`);
+    if (!REMOTE) console.log('ВНИМАНИЕ: нет UPSTASH_REDIS_REST_URL/TOKEN. На бесплатном Render данные будут пропадать при перезапуске.');
+    if (!db.auth && !process.env.ADMIN_PASSWORD) console.log('ВНИМАНИЕ: пароль админа по умолчанию (admin123). Задай ADMIN_PASSWORD в настройках Render или смени пароль в админке');
+  });
+})();
