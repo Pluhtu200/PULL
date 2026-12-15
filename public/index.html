@@ -49,26 +49,25 @@ h1{
   line-height:.9;
   letter-spacing:-.05em;
   background:linear-gradient(
-    90deg,
-    #ffffff 0%,
-    #ffffff 25%,
-    var(--t) 50%,
-    #ffffff 75%,
-    #ffffff 100%
+    110deg,
+    var(--t) 0%,
+    var(--t) 40%,
+    #fff 50%,
+    var(--t) 60%,
+    var(--t) 100%
   );
-  background-size:300% 100%;
+  background-size:250% 100%;
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
   filter:drop-shadow(0 12px 40px rgba(0,0,0,.5));
-  animation:titleShift 25s ease-in-out infinite alternate;
+  animation:titleShift 8s ease-in-out infinite;
 }
 
 @keyframes titleShift{
-  0%{background-position:0% 50%}
-  100%{background-position:300% 50%}
+  0%{background-position:100% 50%}
+  100%{background-position:0% 50%}
 }
-
 .tag{font-size:clamp(1rem,2.4vw,1.4rem);color:#dfe5f1;max-width:34ch;margin:10px 0 18px;text-shadow:0 2px 20px rgba(0,0,0,.7)}
 .info{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:var(--glass);border:1px solid var(--line);padding:7px 16px;border-radius:999px;color:var(--mute);font-size:.9rem;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
