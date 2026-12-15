@@ -539,11 +539,14 @@ function render() {
     h('button', { className: 'livepill', onclick: () => openTab('matches', true) }, h('span', { className: 'badge live', textContent: 'LIVE' }), `${nm(m.a)} ${m.scoreA}:${m.scoreB} ${nm(m.b)}`)));
 
   $('#info').replaceChildren(
-    h('div', { className: 'chip' }, h('b', { textContent: STATUS[T.status] })),
-    h('div', { className: 'chip' }, 'Призовой фонд: ', h('b', { textContent: T.prize || '—' })),
-    T.startsAt ? h('div', { className: 'chip' }, 'Старт: ', h('b', { textContent: fmtDate(T.startsAt) })) : null,
-    h('div', { className: 'chip' }, 'Формат: ', h('b', { textContent: `BO${T.bo}, финал BO${T.finalBo}` })),
-    h('div', { className: 'chip' }, 'Команд: ', h('b', { textContent: `${S.teams.length}/${T.maxTeams}` })));
+    ...[
+      h('div', { className: 'chip' }, h('b', { textContent: STATUS[T.status] })),
+      h('div', { className: 'chip' }, 'Призовой фонд: ', h('b', { textContent: T.prize || '—' })),
+      T.startsAt ? h('div', { className: 'chip' }, 'Старт: ', h('b', { textContent: fmtDate(T.startsAt) })) : null,
+      h('div', { className: 'chip' }, 'Формат: ', h('b', { textContent: `BO${T.bo}, финал BO${T.finalBo}` })),
+      h('div', { className: 'chip' }, 'Команд: ', h('b', { textContent: `${S.teams.length}/${T.maxTeams}` }))
+    ].filter(Boolean)
+  );
   const reg = T.status === 'registration';
   $('#links').replaceChildren(
     h('button', { className: 'btn', textContent: reg ? 'Записать команду' : 'Смотреть матчи', onclick: () => openTab(reg ? 'teams' : 'matches', true) }),
