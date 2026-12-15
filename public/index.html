@@ -50,20 +50,18 @@ h1{
   letter-spacing:-.05em;
   background:linear-gradient(
     90deg,
-    #fff 0%,
-    var(--t) 15%,
-    #fff 35%,
-    var(--t) 55%,
-    #fff 75%,
-    var(--t) 90%,
-    #fff 100%
+    #ffffff 0%,
+    #ffffff 25%,
+    var(--t) 50%,
+    #ffffff 75%,
+    #ffffff 100%
   );
   background-size:300% 100%;
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
   filter:drop-shadow(0 12px 40px rgba(0,0,0,.5));
-  animation:titleShift 20s linear infinite;
+  animation:titleShift 25s ease-in-out infinite alternate;
 }
 
 @keyframes titleShift{
