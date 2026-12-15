@@ -43,7 +43,32 @@ ul.teams small a{color:inherit}
 
 /* Главный экран */
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:120px max(20px,calc((100vw - 1120px)/2)) 60px}
-h1{font-weight:700;font-size:clamp(5rem,26vw,15rem);line-height:.9;letter-spacing:-.05em;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--t) 70%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 12px 40px rgba(0,0,0,.5))}
+h1{
+  font-weight:700;
+  font-size:clamp(5rem,26vw,15rem);
+  line-height:.9;
+  letter-spacing:-.05em;
+  background:linear-gradient(
+    90deg,
+    #fff 0%,
+    var(--t) 25%,
+    #ff8c42 50%,
+    var(--t) 75%,
+    #fff 100%
+  );
+  background-size:300% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 12px 40px rgba(0,0,0,.5));
+  animation:titleShift 8s ease-in-out infinite;
+}
+
+@keyframes titleShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
 .tag{font-size:clamp(1rem,2.4vw,1.4rem);color:#dfe5f1;max-width:34ch;margin:10px 0 18px;text-shadow:0 2px 20px rgba(0,0,0,.7)}
 .info{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:var(--glass);border:1px solid var(--line);padding:7px 16px;border-radius:999px;color:var(--mute);font-size:.9rem;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
